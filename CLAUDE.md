@@ -280,7 +280,11 @@ Lo que ya está implementado y no se debe romper:
 - Sitemap dinámico; `/hoy` con priority 0.9 y changefreq daily
 - `robots.txt` da bienvenida explícita a bots de IA (GPTBot, ClaudeBot, PerplexityBot)
 - `llms.txt` en la raíz
-- Eventos inexistentes redirigen al home (corrección de Soft 404)
+- Eventos inexistentes o no públicos (borrados, pendientes, rechazados): `api/og.js` le responde
+  **410 Gone** con `noindex` a los bots, solo si Supabase respondió bien y no encontró el id (un
+  fallo de la base sigue sirviendo la página normal). Las personas siguen llegando al home por
+  `EventoPage`. Antes se servía 200 + redirección por JS al home, y Search Console lo reportaba
+  como "Página con redirección" sin sacar nunca la URL del índice (cambio del 2026-11-10).
 - Eventos archivados muestran "Ya finalizó" con enlace a próximos, no un 404 genérico
   (también en `api/og.js` para bots, con canonical propio y sin JSON-LD de Event)
 - El canonical de un evento se arma siempre desde `slugify(title)-id`, nunca desde el

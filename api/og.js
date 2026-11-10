@@ -129,6 +129,11 @@ export default async function handler(req) {
 
   // 2. Consultar el evento en Supabase
   let event = null;
+  // true solo si Supabase respondió bien y el id no existe o no es público
+  // (borrado, pendiente o rechazado). Un fallo de red o de la base NO cuenta:
+  // en ese caso se sigue sirviendo la página normal, para no darle a Google
+  // un 410 sobre un evento que sí existe.
+  let inexistente = false;
   if (id) {
     try {
       const res = await fetch(
@@ -137,7 +142,28 @@ export default async function handler(req) {
       );
       const data = await res.json();
       event = Array.isArray(data) ? data[0] || null : null;
+      inexistente = res.ok && Array.isArray(data) && data.length === 0;
     } catch { /* meta tags genéricos */ }
+  }
+
+  // 2a. Evento borrado o no público: 410 Gone. Antes se servía el shell con
+  // 200 y EventoPage mandaba al home por JS; Google lo veía como "Página con
+  // redirección" y la URL muerta nunca salía del índice. Un 410 le dice que
+  // la página ya no existe y que la saque. Las personas no pasan por aquí
+  // (este endpoint solo atiende bots vía vercel.json) y siguen llegando al
+  // home por EventoPage.
+  if (inexistente) {
+    return new Response(
+      `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Este evento ya no está disponible · Medellín Vibra</title></head><body><p>Este evento ya no está disponible. <a href="${DOMINIO}/">Ver la agenda cultural de Medellín</a></p></body></html>`,
+      {
+        status: 410,
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "x-robots-tag": "noindex",
+          "cache-control": "public, s-maxage=300, stale-while-revalidate=600",
+        },
+      }
+    );
   }
 
   // El canonical se arma SIEMPRE desde el título actual + id, igual que
