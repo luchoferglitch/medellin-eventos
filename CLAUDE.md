@@ -64,10 +64,13 @@ Música | Arte | Comedia | Tech | Gastronomía | Baile | Deportes | Teatro | Bie
 ### `tag` — `NULL` por defecto
 
 ```
-NULL | "Destacado" | "Últimas entradas" | "Agotado" | "Nuevo"
+NULL | "Destacado" | "Últimas entradas" | "Agotado" | "Nuevo" | "PRÓXIMO"
 ```
 
 Cualquier otro valor rompe el filtrado. En la duda, `NULL`.
+
+`"PRÓXIMO"` es el valor que la búsqueda semanal asigna a los eventos que empiezan en más de 7 días
+(los que empiezan antes van con `NULL`). Ya lo usan la mayoría de eventos vigentes.
 
 ### Fechas
 
