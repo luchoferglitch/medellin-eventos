@@ -63,7 +63,7 @@ export default function NosotrosPage() {
         <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, color: "white", margin: "0 0 12px", letterSpacing: 1 }}>Quiénes somos</h1>
         <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 14, lineHeight: 1.6, maxWidth: 620, margin: "0 auto" }}>
           Medellín Vibra nació el 13 de mayo de 2026 como una agenda cultural digital para Medellín, el Área
-          Metropolitana y el Oriente Cercano. Cada semana reunimos conciertos, festivales, ferias, obras de teatro
+          Metropolitana y el Oriente Cercano. Todos los días reunimos conciertos, festivales, ferias, obras de teatro
           y experiencias de toda la región en un solo lugar, para que solo te preocupes por disfrutar. Hoy el
           proyecto tiene dos frentes: la agenda de eventos que ves cada semana, y un directorio de proveedores de
           servicios para quienes los organizan.

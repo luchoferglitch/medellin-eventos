@@ -41,7 +41,7 @@ const CATEGORY_CONTENT = {
   },
   "Comedia": {
     heading: "Comedia en Medellín",
-    metaDescription: "Shows de stand-up y comedia en Medellín: La Korte en Laureles, Teatro Acción Impro en El Poblado y más escenarios. Agenda actualizada cada semana.",
+    metaDescription: "Shows de stand-up y comedia en Medellín: La Korte en Laureles, Teatro Acción Impro en El Poblado y más escenarios. Agenda actualizada a diario.",
     intro: "La agenda de stand-up, improvisación y comedia en vivo: de las noches fijas en La Korte, en Laureles, a los shows de improvisación en Teatro Acción Impro y Mero Bar, en El Poblado. Un plan para reírte esta semana sin necesariamente pagar boleta de teatro grande.",
   },
   "Académicos": {
@@ -51,7 +51,7 @@ const CATEGORY_CONTENT = {
   },
   "Teatro": {
     heading: "Teatro en Medellín",
-    metaDescription: "Cartelera de teatro en Medellín: Teatro Metropolitano, Teatro Comfama Alfonso Restrepo Moreno y otros escenarios. Agenda de obras actualizada cada semana.",
+    metaDescription: "Cartelera de teatro en Medellín: Teatro Metropolitano, Teatro Comfama Alfonso Restrepo Moreno y otros escenarios. Agenda de obras actualizada a diario.",
     intro: "La cartelera de teatro de la ciudad: obras en el Teatro Metropolitano José Gutiérrez Gómez, el Teatro Comfama Alfonso Restrepo Moreno y salas más pequeñas como Mero Bar. Desde clásicos hasta montajes independientes — filtra por fecha para ver qué se está presentando esta semana.",
   },
   "Arte": {
