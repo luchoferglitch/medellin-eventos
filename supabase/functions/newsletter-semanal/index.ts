@@ -47,6 +47,74 @@ function formatFecha(isoStr: string | null, isoFin: string | null): string {
   return diaStr;
 }
 
+// `time` es texto libre tal como se escribió en la base ("2:00 p. m.",
+// "19 dic: 3:00 y 7:00 p.m. — 20 dic: 11:00 a.m.", "Desde las 6:00 p. m.").
+// Se muestra completo, sin recortarlo a 5 caracteres ni reemplazar ":" por "h"
+// (eso producía "19 di", "2h00", "4h00" en el boletín del 18 dic 2026). Solo se
+// normalizan espacios, se escapa HTML y se acorta en una palabra si es muy largo.
+function formatHora(time: string | null | undefined): string {
+  if (!time) return "";
+  let t = String(time).replace(/\s+/g, " ").trim();
+  if (!t) return "";
+  if (t.length > 70) {
+    const corte = t.lastIndexOf(" ", 67);
+    t = t.slice(0, corte > 30 ? corte : 67).replace(/[\s,;:—–-]+$/, "") + "…";
+  }
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Elige los eventos del boletín repartidos en la semana. Antes se tomaban los
+// primeros 8 por fecha_real, y como el sábado suele concentrar muchos eventos,
+// el boletín del 18 dic 2026 salió con los 8 entre el 19 y el 21 aunque el
+// asunto decía "del 19 al 26".
+// 1) Todos los Destacado primero (hasta el tope).
+// 2) El resto, por turnos entre días: un evento por día en cada vuelta, del
+//    día más cercano al más lejano, hasta completar el tope.
+// 3) Dentro de cada día se prefiere: imagen propia, hora escrita y enlace de
+//    compra; y en la primera vuelta no se repite organizador.
+function seleccionarEventos(lista: any[], tope: number): any[] {
+  const esFallback = (e: any) => !e.image_url || String(e.image_url).includes("default-fallback");
+  const puntaje = (e: any) =>
+    (esFallback(e) ? 0 : 4) + ((e.time || "").trim() ? 2 : 0) + ((e.ticket_link || "").trim() ? 1 : 0);
+
+  const destacados = lista.filter((e) => e.tag === "Destacado").slice(0, tope);
+  const elegidos: any[] = [...destacados];
+  const usados = new Set(elegidos.map((e) => e.id));
+  const organizadores = new Set(elegidos.map((e) => (e.organizer_name || "").toLowerCase()));
+
+  const porDia = new Map<string, any[]>();
+  for (const e of lista) {
+    if (usados.has(e.id)) continue;
+    const k = e.fecha_real || "";
+    if (!porDia.has(k)) porDia.set(k, []);
+    porDia.get(k)!.push(e);
+  }
+  const dias = [...porDia.keys()].sort();
+  for (const d of dias) porDia.get(d)!.sort((a, b) => puntaje(b) - puntaje(a));
+
+  let vuelta = 0;
+  while (elegidos.length < tope && dias.some((d) => porDia.get(d)!.length > 0)) {
+    for (const d of dias) {
+      if (elegidos.length >= tope) break;
+      const cola = porDia.get(d)!;
+      if (cola.length === 0) continue;
+      let i = 0;
+      if (vuelta === 0) {
+        const j = cola.findIndex((e) => !organizadores.has((e.organizer_name || "").toLowerCase()));
+        i = j >= 0 ? j : 0;
+      }
+      const [e] = cola.splice(i, 1);
+      elegidos.push(e);
+      organizadores.add((e.organizer_name || "").toLowerCase());
+    }
+    vuelta++;
+  }
+
+  const resto = elegidos.slice(destacados.length)
+    .sort((a, b) => String(a.fecha_real).localeCompare(String(b.fecha_real)));
+  return [...destacados, ...resto];
+}
+
 async function logNewsletter(
   estado: "ok" | "parcial" | "error",
   destinatarios: number | null,
@@ -118,12 +186,7 @@ Deno.serve(async (req) => {
     );
     let events = await eventsRes.json();
 
-    // Los eventos con tag "Destacado" van primero, conservando el orden
-    // por fecha dentro de cada grupo (sort estable). Luego sí se recorta a 8.
-    events.sort((a: any, b: any) =>
-      (b.tag === "Destacado" ? 1 : 0) - (a.tag === "Destacado" ? 1 : 0)
-    );
-    events = events.slice(0, 8);
+    events = seleccionarEventos(Array.isArray(events) ? events : [], 8);
 
     const subsRes = await fetch(
       `${SUPABASE_URL}/rest/v1/subscribers?activo=eq.true&select=email,nombre,idioma`,
@@ -175,7 +238,8 @@ Deno.serve(async (req) => {
         const image = ev.image_url || IMG_FALLBACK;
         const eventUrl = `${SITE}/evento/${slugify(ev.title)}-${ev.id}`;
         const fechaDisplay = formatFecha(ev.fecha_real, ev.fecha_fin);
-        const horaDisplay = ev.time ? ` · ${ev.time.slice(0,5).replace(':','h')}` : "";
+        const horaTexto = formatHora(ev.time);
+        const horaDisplay = horaTexto ? ` · ${horaTexto}` : "";
         const ticketBtn = ev.ticket_link
           ? `<a href="${SITE}/api/r?event_id=${ev.id}&page=email_newsletter" style="display:inline-block;margin-top:8px;margin-right:8px;background:#1a1a1a;color:white;padding:7px 16px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">${t.ticketBtn}</a>`
           : "";
@@ -339,3 +403,4 @@ Deno.serve(async (req) => {
     );
   }
 });
+
