@@ -82,7 +82,7 @@ const css = `
   .p27-punto.activo span { width: 30px; background: #E0A21B; }
 
   /* Qué hacer hoy + mapa */
-  .p27-hoy { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 24px; padding: 28px 24px 8px; align-items: start; }
+  .p27-hoy { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 24px; padding: 28px 24px 8px; align-items: stretch; }
   .p27-hoy > div:first-child { text-align: left; }
   .p27-hoy h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: 1px; font-size: 40px; margin: 0; color: var(--p27-text); }
   .p27-hoy-sub { color: var(--p27-muted); font-size: 15px; margin: 6px 0 16px; line-height: 1.5; }
@@ -92,7 +92,7 @@ const css = `
   .p27-item-t { font-weight: 700; font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .p27-item-m { font-size: 13px; color: var(--p27-muted); margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .p27-ver { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--gold-text); text-decoration: none; }
-  .p27-mapa { height: 440px; border-radius: 22px; overflow: hidden; border: 1px solid var(--p27-line); background: #2e2619; position: relative; z-index: 0; }
+  .p27-mapa { height: auto; min-height: 360px; border-radius: 22px; overflow: hidden; border: 1px solid var(--p27-line); background: #2e2619; position: relative; z-index: 0; }
   .dark-mode .p27-mapa .leaflet-tile-pane { filter: brightness(.72) contrast(1.08) saturate(.85); }
   .p27-pin { width: 18px; height: 18px; border-radius: 50%; background: #E0A21B; border: 2px solid #1a1205; box-shadow: 0 0 0 6px rgba(224,162,27,.28); }
 
@@ -109,7 +109,7 @@ const css = `
     .p27-flechas { display: none; }
     .p27-hoy { grid-template-columns: 1fr; padding: 22px 14px 4px; gap: 18px; }
     .p27-hoy h2 { font-size: 34px; }
-    .p27-mapa { height: 300px; }
+    .p27-mapa { height: 300px; min-height: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .p27-track { scroll-behavior: auto; } }
 `;
@@ -326,6 +326,15 @@ export function HoyYMapa2027({ events, lang, langPrefix, zonaActiva, onOpenEvent
     return () => { cancelado = true; };
   }, [visible, deHoy]);
 
+  // El mapa toma la altura de la columna de eventos (21-dic): si esa altura cambia, Leaflet debe recalcular.
+  useEffect(() => {
+    const el = mapaRef.current;
+    if (!el || !("ResizeObserver" in window)) return;
+    const ro = new ResizeObserver(() => instanciaRef.current?.invalidateSize());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => () => { instanciaRef.current?.remove(); instanciaRef.current = null; }, []);
 
   const conMapa = deHoy.filter(e => e.lat != null && e.lng != null).length;
@@ -336,7 +345,7 @@ export function HoyYMapa2027({ events, lang, langPrefix, zonaActiva, onOpenEvent
         <h2 id="p27-hoy-titulo">{tx.hoyTitulo}</h2>
         <p className="p27-hoy-sub">{deHoy.length > 0 ? tx.hoySub : tx.sinHoy}</p>
         <div className="p27-lista">
-          {deHoy.slice(0, 5).map(ev => (
+          {deHoy.slice(0, 4).map(ev => (
             <a key={ev.id} className="p27-item" href={`${langPrefix}/evento/${slugify(ev.title)}-${ev.id}`}
               onClick={(e) => clicTarjeta(e, () => onOpenEvent(ev, "hoy_2027"))}>
               <div className="p27-item-img" style={ev.imageUrl ? { backgroundImage: `url(${ev.imageUrl})` } : undefined} aria-hidden="true" />
