@@ -129,14 +129,16 @@ export const css2027Global = `
   .rediseno-2027 .hero { min-height: 0; }
   .rediseno-2027 .hero-bg::after { background: linear-gradient(to right, rgba(28,25,21,0.88) 40%, rgba(28,25,21,0.55) 100%); }
   .rediseno-2027 .hero-content { padding: 36px 24px 32px; }
-  /* Portada compacta (opción B, 21-dic): buscador + frase. El h1 se queda (es el título SEO de cada
-     página de zona), pero en tamaño de encabezado, no de portada. Etiqueta, fecha de nacimiento y
-     contadores se ocultan solo en la portada nueva. */
+  /* Portada compacta (opción B, 21-dic): frase, fecha de nacimiento, buscador y contadores. El h1 se queda (es el título SEO de cada
+     página de zona), pero en tamaño de encabezado, no de portada. Solo se oculta la etiqueta de ubicación. */
   .rediseno-2027 .hero-title { font-size: clamp(26px, 3.2vw, 36px); line-height: 1.05; margin-bottom: 6px; }
   .rediseno-2027 .hero-title br { display: none; }
   .rediseno-2027 .hero-title .accent, .rediseno-2027 .hero-title .accent-red { margin-left: .22em; }
-  .rediseno-2027 .hero-tag, .rediseno-2027 .hero .stats { display: none; }
-  .rediseno-2027 .hero-born { display: none !important; } /* lleva display en estilo en línea */
+  /* Se conservan (pedido del 21-dic) la fecha de nacimiento y los cuatro contadores, en versión compacta. */
+  .rediseno-2027 .hero-tag { display: none; }
+  .rediseno-2027 .hero-born { margin-bottom: 14px !important; padding: 5px 14px !important; } /* lleva estilos en línea */
+  .rediseno-2027 .hero .stats { margin-top: 16px; }
+  .rediseno-2027 .hero .stat-num { font-size: 28px; }
   @media (min-width: 769px) { .rediseno-2027 .hero-title { text-align: left; } }
   .rediseno-2027 .hero-sub { margin-bottom: 16px; }
   @media (max-width: 768px) { .rediseno-2027 .hero-content { padding: 20px 16px 20px; } }
