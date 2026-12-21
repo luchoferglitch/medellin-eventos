@@ -129,8 +129,17 @@ export const css2027Global = `
   .rediseno-2027 .hero { min-height: 0; }
   .rediseno-2027 .hero-bg::after { background: linear-gradient(to right, rgba(28,25,21,0.88) 40%, rgba(28,25,21,0.55) 100%); }
   .rediseno-2027 .hero-content { padding: 36px 24px 32px; }
-  .rediseno-2027 .hero-title { font-size: clamp(40px, 6vw, 64px); }
-  @media (max-width: 768px) { .rediseno-2027 .hero-content { padding: 26px 16px 24px; } }
+  /* Portada compacta (opción B, 21-dic): buscador + frase. El h1 se queda (es el título SEO de cada
+     página de zona), pero en tamaño de encabezado, no de portada. Etiqueta, fecha de nacimiento y
+     contadores se ocultan solo en la portada nueva. */
+  .rediseno-2027 .hero-title { font-size: clamp(26px, 3.2vw, 36px); line-height: 1.05; margin-bottom: 6px; }
+  .rediseno-2027 .hero-title br { display: none; }
+  .rediseno-2027 .hero-title .accent, .rediseno-2027 .hero-title .accent-red { margin-left: .22em; }
+  .rediseno-2027 .hero-tag, .rediseno-2027 .hero .stats { display: none; }
+  .rediseno-2027 .hero-born { display: none !important; } /* lleva display en estilo en línea */
+  @media (min-width: 769px) { .rediseno-2027 .hero-title { text-align: left; } }
+  .rediseno-2027 .hero-sub { margin-bottom: 16px; }
+  @media (max-width: 768px) { .rediseno-2027 .hero-content { padding: 20px 16px 20px; } }
 `;
 
 export function MenuRegiones2027({ events, lang, langPrefix, zonaActiva, onCiudad }) {

@@ -54,7 +54,7 @@ export default function HeroBanner({ temporada, search, setSearch, stats, t, lan
         </p>
 
         {/* Fecha de nacimiento */}
-        <div style={{
+        <div className="hero-born" style={{
           display: "inline-flex",
           alignItems: "center",
           gap: 8,
