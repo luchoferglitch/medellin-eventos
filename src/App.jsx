@@ -44,6 +44,8 @@ import catGastronomia from "./assets/cat-gastronomia.jpg";
 import catBienestar from "./assets/cat-bienestar.jpg";
 import catAcademicos from "./assets/cat-academicos.jpg";
 import PanelCrecimiento from "./PanelCrecimiento";
+import { esRediseno2027 } from "./rediseno2027";
+import { MenuRegiones2027, BannerDestacados2027, HoyYMapa2027, Estilos2027 } from "./Portada2027";
 
 // Iconos de marca (retirados de lucide-react; trazos originales MIT)
 const InstagramIcon = ({ size = 14, style }) => (
@@ -728,6 +730,8 @@ export default function App() {
   // Temporada activa (Halloween, Navidad...) según la fecha de Colombia. Ver src/temporadas.js.
   const temporada = useMemo(() => getTemporadaActiva(), []);
   const IconoTemporada = temporada ? ICONOS_TEMPORADA[temporada.iconos[0]] : null;
+  // Rediseño 2027: dormido en producción hasta las 00:00 del 1-ene-2027 (Bogotá). Ver src/rediseno2027.js.
+  const rediseno2027 = useMemo(() => esRediseno2027(), []);
   const langPrefix = getLangPrefix(lang);
   const basePath = lang === "es" ? location.pathname : (location.pathname.slice(langPrefix.length) || "/");
   const t = translations[lang];
@@ -1053,9 +1057,11 @@ export default function App() {
         const effectiveTagForSearch = e.tag || (isNewEvent(e) ? "Nuevo" : null);
         const isSearchingFree = PRICE_SYNONYMS.some(p => p.includes(s) || s.includes(p));
         const mesIdx = MESES.findIndex(m => s.includes(m));
+        // Mes buscado en cualquier año (antes estaba fijo en 2026 y en 2027 no encontraba nada).
+        const mesBuscado = `-${String(mesIdx + 1).padStart(2, '0')}-`;
         const matchMes = mesIdx >= 0 && e.fechaReal
-          ? e.fechaReal.startsWith(`2026-${String(mesIdx + 1).padStart(2, '0')}`) ||
-            (e.fechaFin && e.fechaFin.startsWith(`2026-${String(mesIdx + 1).padStart(2, '0')}`))
+          ? e.fechaReal.slice(4, 8) === mesBuscado ||
+            (e.fechaFin && e.fechaFin.slice(4, 8) === mesBuscado)
           : false;
         return e.title?.toLowerCase().includes(s) ||
           e.place?.toLowerCase().includes(s) ||
@@ -1751,6 +1757,25 @@ export default function App() {
   const toggleDarkMode = () => setDarkMode(d => !d);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("rediseno-2027", rediseno2027);
+  }, [rediseno2027]);
+
+  // Portada 2027: abrir el mismo modal de detalle que el resto del home.
+  const abrirEvento2027 = (ev) => {
+    setSelectedEvent(ev);
+    trackEvent({ action: "ver_detalle_evento", category: "Interaccion", label: ev.title });
+  };
+
+  // Portada 2027: una ciudad del menú filtra el listado por su nombre dentro de su región.
+  const elegirCiudad2027 = (ciudad, zona) => {
+    const path = { "Medellín": "/medellin", "Área Metropolitana": "/area-metropolitana", "Oriente Cercano": "/oriente-cercano" }[zona];
+    if (path && basePath !== path) navigate(`${langPrefix}${path}`);
+    setSearch(ciudad);
+    trackEvent({ action: "filtro_ciudad", category: "Filtros", label: ciudad });
+    setTimeout(() => filtersRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  };
+
+  useEffect(() => {
     const subscribedStorage = localStorage.getItem("mv_subscribed") === "1";
     const popupDismissed = localStorage.getItem("mv_popup_dismissed") === "1";
     const stickyDismissed = localStorage.getItem("mv_sticky_dismissed") === "1";
@@ -1912,7 +1937,18 @@ export default function App() {
 
         {(activeTab === "home" || activeTab === "explore") && (
           <>
+            {rediseno2027 && (
+              <>
+                <Estilos2027 />
+                <MenuRegiones2027 events={events} lang={lang} langPrefix={langPrefix} zonaActiva={zonaPageConfig?.zona || null} onCiudad={elegirCiudad2027} />
+                <BannerDestacados2027 events={events} lang={lang} langPrefix={langPrefix} onOpenEvent={abrirEvento2027} />
+              </>
+            )}
             <HeroBanner temporada={temporada} search={search} setSearch={(val) => { setSearch(val); if(val.length > 2) trackEvent({ action: "busqueda", category: "Interaccion", label: val }); }} stats={stats} t={t} lang={lang} heroTitle={zonaPageConfig?.heroTitle} heroSubtitle={zonaPageConfig?.heroSubtitle} />
+
+            {rediseno2027 && (
+              <HoyYMapa2027 events={events} lang={lang} langPrefix={langPrefix} zonaActiva={zonaPageConfig?.zona || null} onOpenEvent={abrirEvento2027} />
+            )}
 
             <NewsletterCTAs t={t} alreadySubscribed={alreadySubscribed} showPopup={showPopup} showStickyFooter={showStickyFooter} subEmail={subEmail} setSubEmail={setSubEmail} handleSubscribe={handleSubscribe} dismissPopup={dismissPopup} dismissSticky={dismissSticky} />
             <div className="zona-group-wrap" ref={filtersRef}>
@@ -2290,7 +2326,7 @@ export default function App() {
             })()}
 
             <div className="main">
-              {activeFilter === "Todos" && !search && featuredEvent && (
+              {!rediseno2027 && activeFilter === "Todos" && !search && featuredEvent && (
                 <div className="desktop-only">
                   <div className="section-header"><div className="section-title">{t.featuredTitle} <span>{t.featuredTitleSpan}</span></div></div>
                   <Link className="featured-card" to={`${langPrefix}/evento/${slugify(featuredEvent.title)}-${featuredEvent.id}`}
