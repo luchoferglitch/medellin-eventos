@@ -46,11 +46,23 @@ export default function OrganizadorPage() {
       // organizador. Incluir archivados evita que un organizador cuyo único evento ya
       // pasó caiga en el bloque "no encontrado": conserva su nombre y su historial en
       // "Eventos pasados", mismo criterio que ya aplicamos en EventoPage con "Ya finalizó".
-      const { data } = await supabase
-        .from("events")
-        .select("*")
-        .in("estado", ["aprobado", "archivado"])
-        .order("fecha_real", { ascending: true });
+      // Supabase devuelve como máximo 1000 filas por consulta y aprobados +
+      // archivados ya pasan de 1900: sin paginar, los organizadores con eventos
+      // recientes no aparecían y la página caía al home. Se trae de a 1000.
+      const data = [];
+      const PAGE = 1000;
+      for (let from = 0; from < 20000; from += PAGE) {
+        const { data: page, error } = await supabase
+          .from("events")
+          .select("*")
+          .in("estado", ["aprobado", "archivado"])
+          .order("fecha_real", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, from + PAGE - 1);
+        if (error || !page) break;
+        data.push(...page);
+        if (page.length < PAGE) break;
+      }
 
       if (data) {
         const matched = data.filter(e => e.organizer_name && slugify(e.organizer_name) === slug);

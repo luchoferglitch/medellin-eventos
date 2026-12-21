@@ -52,12 +52,25 @@ export default async function handler(req) {
   let events = [];
   let organizerName = "";
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/events?estado=in.(aprobado,archivado)&organizer_name=not.is.null&select=id,title,date,fecha_real,fecha_fin,organizer_name,image_url&order=fecha_real.asc`,
-      { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
-    );
-    const data = await res.json();
-    if (Array.isArray(data)) {
+    // PostgREST devuelve como máximo 1000 filas por consulta. Con aprobados +
+    // archivados ya pasamos de 1900 (dic 2026), y como el orden es por fecha
+    // ascendente, los organizadores con eventos recientes quedaban por fuera:
+    // este endpoint les servía el shell con el canonical del home, y Search
+    // Console los reportó como "Página alternativa con etiqueta canónica
+    // adecuada". Se pagina de a 1000 hasta traer todo.
+    const data = [];
+    const PAGE = 1000;
+    for (let from = 0; from < 20000; from += PAGE) {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/events?estado=in.(aprobado,archivado)&organizer_name=not.is.null&select=id,title,date,fecha_real,fecha_fin,organizer_name,image_url&order=fecha_real.asc,id.asc&limit=${PAGE}&offset=${from}`,
+        { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+      );
+      const page = await res.json();
+      if (!Array.isArray(page)) break;
+      data.push(...page);
+      if (page.length < PAGE) break;
+    }
+    if (data.length > 0) {
       events = data.filter((e) => e.organizer_name && slugify(e.organizer_name) === slug);
       if (events.length > 0) organizerName = events[0].organizer_name;
     }

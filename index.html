@@ -13,7 +13,13 @@
     <link rel="manifest" href="/manifest.json" />
     <title>Medellín Vibra — Agenda cultural de Medellín</title>
     <meta name="description" content="La agenda cultural de Medellín, el Área Metropolitana y el Oriente Cercano. Conciertos, teatro, gastronomía, arte, deportes y más — todo en un solo lugar." />
-    <link rel="canonical" href="https://www.medellinvibra.co/" />
+    <!-- Sin etiqueta canonical fija a propósito: este index.html es el shell de
+         TODAS las rutas de la SPA (/hoy, /medellin, /en/..., /nosotros, etc.). Un
+         canonical fijo al home hacía que Googlebot viera, en el HTML crudo, que esas
+         URLs del sitemap apuntaban al home ("Página alternativa con etiqueta canónica
+         adecuada" en Search Console, 20 dic 2026). Cada página fija su propio canonical
+         al montar (App.jsx, HoyPage, FaqPage, etc.), y los endpoints de api/*-og.js
+         insertan el suyo para bots. -->
     <meta property="og:title" content="Medellín Vibra — Agenda cultural de Medellín" />
     <meta property="og:description" content="La agenda cultural de Medellín, el Área Metropolitana y el Oriente Cercano. Conciertos, teatro, gastronomía, arte, deportes y más." />
     <meta property="og:image" content="https://pub-c5ba255ea192436da56e91e3ef3ecfa5.r2.dev/hero-medellin-vibra-bg.jpg" />
