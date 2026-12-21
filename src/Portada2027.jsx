@@ -10,10 +10,10 @@ import { Calendar, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { REGIONES_2027, conteosPorRegion, hoyBogota, ocurreHoy, vigente, municipioDelEvento } from "./rediseno2027";
 
 const TXT = {
-  es: { regiones: "Regiones", ciudades: "Ciudades", todas: "Todas", destacados: "Destacados", destacado: "DESTACADO", proximos: "PRÓXIMAMENTE", hoyTitulo: "Qué hacer hoy", hoySub: "Eventos de hoy. Toca un pin del mapa para ver el evento.", verHoy: "Ver todos los de hoy", sinHoy: "Hoy no hay eventos publicados. Mira lo que viene esta semana.", verSemana: "Ver esta semana", mapa: "Mapa de los eventos de hoy", anterior: "Anterior", siguiente: "Siguiente", irA: "Ir al destacado", sinCoords: "sin ubicación en el mapa", regionLabel: { "Medellín": "Medellín", "Área Metropolitana": "Área Metropolitana", "Oriente Cercano": "Oriente Cercano" } },
-  en: { regiones: "Regions", ciudades: "Towns", todas: "All", destacados: "Featured", destacado: "FEATURED", proximos: "COMING UP", hoyTitulo: "What to do today", hoySub: "Today's events. Tap a pin on the map to see the event.", verHoy: "See all of today", sinHoy: "No events published for today. See what's on this week.", verSemana: "See this week", mapa: "Map of today's events", anterior: "Previous", siguiente: "Next", irA: "Go to featured event", sinCoords: "not on the map", regionLabel: { "Medellín": "Medellín", "Área Metropolitana": "Metro Area", "Oriente Cercano": "Near East" } },
-  pt: { regiones: "Regiões", ciudades: "Cidades", todas: "Todas", destacados: "Destaques", destacado: "DESTAQUE", proximos: "EM BREVE", hoyTitulo: "O que fazer hoje", hoySub: "Eventos de hoje. Toque num pino do mapa para ver o evento.", verHoy: "Ver todos de hoje", sinHoy: "Não há eventos publicados para hoje. Veja o que vem esta semana.", verSemana: "Ver esta semana", mapa: "Mapa dos eventos de hoje", anterior: "Anterior", siguiente: "Próximo", irA: "Ir ao destaque", sinCoords: "sem local no mapa", regionLabel: { "Medellín": "Medellín", "Área Metropolitana": "Área Metropolitana", "Oriente Cercano": "Oriente Próximo" } },
-  fr: { regiones: "Régions", ciudades: "Villes", todas: "Toutes", destacados: "À la une", destacado: "À LA UNE", proximos: "BIENTÔT", hoyTitulo: "Que faire aujourd'hui", hoySub: "Les événements du jour. Touchez une épingle pour voir l'événement.", verHoy: "Voir tout aujourd'hui", sinHoy: "Aucun événement publié aujourd'hui. Voyez ce qui arrive cette semaine.", verSemana: "Voir cette semaine", mapa: "Carte des événements du jour", anterior: "Précédent", siguiente: "Suivant", irA: "Aller à l'événement", sinCoords: "pas sur la carte", regionLabel: { "Medellín": "Medellín", "Área Metropolitana": "Aire métropolitaine", "Oriente Cercano": "Orient proche" } },
+  es: { regiones: "Regiones", ciudades: "Ciudades", todas: "Todas", destacados: "Destacados", destacado: "DESTACADO · PAGADO", proximos: "PRÓXIMAMENTE", hoyTitulo: "Qué hacer hoy", hoySub: "Eventos de hoy. Toca un pin del mapa para ver el evento.", verHoy: "Ver todos los de hoy", sinHoy: "Hoy no hay eventos publicados. Mira lo que viene esta semana.", verSemana: "Ver esta semana", mapa: "Mapa de los eventos de hoy", anterior: "Anterior", siguiente: "Siguiente", irA: "Ir al destacado", sinCoords: "sin ubicación en el mapa", regionLabel: { "Medellín": "Medellín", "Área Metropolitana": "Área Metropolitana", "Oriente Cercano": "Oriente Cercano" } },
+  en: { regiones: "Regions", ciudades: "Towns", todas: "All", destacados: "Featured", destacado: "FEATURED · PAID", proximos: "COMING UP", hoyTitulo: "What to do today", hoySub: "Today's events. Tap a pin on the map to see the event.", verHoy: "See all of today", sinHoy: "No events published for today. See what's on this week.", verSemana: "See this week", mapa: "Map of today's events", anterior: "Previous", siguiente: "Next", irA: "Go to featured event", sinCoords: "not on the map", regionLabel: { "Medellín": "Medellín", "Área Metropolitana": "Metro Area", "Oriente Cercano": "Near East" } },
+  pt: { regiones: "Regiões", ciudades: "Cidades", todas: "Todas", destacados: "Destaques", destacado: "DESTAQUE · PAGO", proximos: "EM BREVE", hoyTitulo: "O que fazer hoje", hoySub: "Eventos de hoje. Toque num pino do mapa para ver o evento.", verHoy: "Ver todos de hoje", sinHoy: "Não há eventos publicados para hoje. Veja o que vem esta semana.", verSemana: "Ver esta semana", mapa: "Mapa dos eventos de hoje", anterior: "Anterior", siguiente: "Próximo", irA: "Ir ao destaque", sinCoords: "sem local no mapa", regionLabel: { "Medellín": "Medellín", "Área Metropolitana": "Área Metropolitana", "Oriente Cercano": "Oriente Próximo" } },
+  fr: { regiones: "Régions", ciudades: "Villes", todas: "Toutes", destacados: "À la une", destacado: "À LA UNE · PAYÉ", proximos: "BIENTÔT", hoyTitulo: "Que faire aujourd'hui", hoySub: "Les événements du jour. Touchez une épingle pour voir l'événement.", verHoy: "Voir tout aujourd'hui", sinHoy: "Aucun événement publié aujourd'hui. Voyez ce qui arrive cette semaine.", verSemana: "Voir cette semaine", mapa: "Carte des événements du jour", anterior: "Précédent", siguiente: "Suivant", irA: "Aller à l'événement", sinCoords: "pas sur la carte", regionLabel: { "Medellín": "Medellín", "Área Metropolitana": "Aire métropolitaine", "Oriente Cercano": "Orient proche" } },
 };
 
 const slugify = (str) =>
@@ -73,7 +73,7 @@ const css = `
   .p27-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,18,16,0) 35%, rgba(20,18,16,.92) 100%); }
   .p27-slide-txt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 22px 24px; }
   .p27-badge { display: inline-block; background: #FFF4E0; color: #1a1205; font-weight: 700; font-size: 12px; padding: 5px 11px; border-radius: 999px; letter-spacing: .5px; }
-  .p27-slide h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 1px; font-size: clamp(34px, 5vw, 60px); line-height: .95; margin: 10px 0 8px; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
+  .p27-slide h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 1px; font-size: clamp(34px, 5vw, 60px); line-height: .95; margin: 10px 0 8px; text-shadow: 0 2px 12px rgba(0,0,0,.4); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .p27-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; color: #f3e6cc; }
   .p27-meta span { display: inline-flex; align-items: center; gap: 5px; }
   .p27-puntos { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
@@ -83,13 +83,14 @@ const css = `
 
   /* Qué hacer hoy + mapa */
   .p27-hoy { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 24px; padding: 28px 24px 8px; align-items: start; }
+  .p27-hoy > div:first-child { text-align: left; }
   .p27-hoy h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: 1px; font-size: 40px; margin: 0; color: var(--p27-text); }
   .p27-hoy-sub { color: var(--p27-muted); font-size: 15px; margin: 6px 0 16px; line-height: 1.5; }
   .p27-lista { display: flex; flex-direction: column; gap: 10px; }
-  .p27-item { display: flex; gap: 14px; align-items: center; background: var(--p27-card); border: 1px solid var(--p27-line); border-radius: 16px; padding: 10px; color: inherit; text-decoration: none; }
+  .p27-item { text-align: left; display: flex; gap: 14px; align-items: center; background: var(--p27-card); border: 1px solid var(--p27-line); border-radius: 16px; padding: 10px; color: inherit; text-decoration: none; }
   .p27-item-img { width: 64px; height: 64px; border-radius: 12px; background: #2b2418 center/cover no-repeat; flex-shrink: 0; }
   .p27-item-t { font-weight: 700; font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .p27-item-m { font-size: 13px; color: var(--p27-muted); margin-top: 3px; }
+  .p27-item-m { font-size: 13px; color: var(--p27-muted); margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .p27-ver { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--gold-text); text-decoration: none; }
   .p27-mapa { height: 440px; border-radius: 22px; overflow: hidden; border: 1px solid var(--p27-line); background: #2e2619; position: relative; z-index: 0; }
   .dark-mode .p27-mapa .leaflet-tile-pane { filter: brightness(.72) contrast(1.08) saturate(.85); }
@@ -104,6 +105,7 @@ const css = `
     .p27-banner { margin: 14px 12px 0; padding: 12px; border-radius: 22px; }
     .p27-slide { height: 340px; }
     .p27-slide-txt { padding: 18px; }
+    .p27-slide h3 { font-size: 30px; }
     .p27-flechas { display: none; }
     .p27-hoy { grid-template-columns: 1fr; padding: 22px 14px 4px; gap: 18px; }
     .p27-hoy h2 { font-size: 34px; }
@@ -183,7 +185,8 @@ export function BannerDestacados2027({ events, lang, langPrefix, onOpenEvent }) 
     const dest = vig.filter(e => e.tag === "Destacado").sort((a, b) => (a.fechaReal || "").localeCompare(b.fechaReal || ""));
     if (dest.length > 0) return { slides: dest.slice(0, 8), sonDestacados: true };
     // Sin destacados vigentes: los próximos eventos con foto, marcados como "Próximamente", no como destacados.
-    return { slides: vig.filter(e => e.imageUrl && (e.fechaReal || "") >= hoy).slice(0, 5), sonDestacados: false };
+    // Sin la imagen de respaldo: en el banner solo van eventos con pieza propia.
+    return { slides: vig.filter(e => e.imageUrl && !e.imageUrl.includes("default-fallback") && (e.fechaReal || "") >= hoy).slice(0, 5), sonDestacados: false };
   }, [events, hoy]);
 
   const irA = (i) => {
@@ -228,7 +231,7 @@ export function BannerDestacados2027({ events, lang, langPrefix, onOpenEvent }) 
             onClick={(e) => clicTarjeta(e, () => onOpenEvent(ev, "banner_2027"))}>
             {ev.imageUrl && <img src={ev.imageUrl} alt="" loading={i === 0 ? "eager" : "lazy"} />}
             <div className="p27-slide-txt">
-              <span className="p27-badge">{sonDestacados ? tx.destacado : tx.proximos}</span>
+              {sonDestacados && <span className="p27-badge">{tx.destacado}</span>}
               <h3>{ev.title}</h3>
               <div className="p27-meta">
                 <span><Calendar size={14} />{fechaCorta(ev, lang)}{ev.time && ev.time !== "Por confirmar" ? ` · ${ev.time}` : ""}</span>
