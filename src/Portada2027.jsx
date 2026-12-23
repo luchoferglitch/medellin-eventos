@@ -78,7 +78,7 @@ const css = `
   .p27-slide-img { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #2A251F; }
   .p27-slide-img .fondo { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(20px) brightness(.5); }
   .p27-slide-img .afiche { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  .p27-slide-txt { flex-shrink: 0; background: #141210; border-top: 1px solid rgba(224,162,27,.30); padding: 12px 18px 14px; }
+  .p27-slide-txt { flex-shrink: 0; text-align: left; background: #141210; border-top: 1px solid rgba(224,162,27,.30); padding: 12px 18px 14px; }
   .p27-badge { display: inline-block; background: #FFF4E0; color: #1a1205; font-weight: 700; font-size: 12px; padding: 5px 11px; border-radius: 999px; letter-spacing: .5px; }
   .p27-slide h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: .5px; font-size: clamp(24px, 2.4vw, 32px); line-height: 1; margin: 6px 0 6px; color: #FFF4E0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .p27-slide .p27-badge { font-size: 11px; padding: 4px 10px; }

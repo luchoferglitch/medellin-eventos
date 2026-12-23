@@ -664,8 +664,9 @@ export const css2027Resto = `
   @media (max-width: 768px) {
     .r27 .solo-pc { display: none; }
     .r27 .solo-movil { display: inline; }
-    .r27-fbar { padding: 10px 14px; gap: 8px; }
-    .r27-chip { padding: 8px 14px; font-size: 14px; min-height: 40px; }
+    .r27-fbar { padding: 10px 12px; gap: 6px; }
+    .r27-fscroll { gap: 6px; }
+    .r27-chip { padding: 8px 12px; font-size: 13.5px; min-height: 40px; }
     .r27-mas { width: 44px; justify-content: center; padding: 0; position: relative; }
     .r27-mas .r27-n { position: absolute; top: -4px; right: -4px; }
     .r27-panel { left: 10px; right: 10px; grid-template-columns: 1fr; padding: 18px 16px 20px; gap: 18px; }
