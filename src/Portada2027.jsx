@@ -8,6 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { REGIONES_2027, conteosPorRegion, hoyBogota, ocurreHoy, vigente, municipioDelEvento } from "./rediseno2027";
+import { MIN_EVENTS_FOR_CIUDAD_PAGE, rutaCiudad } from "./ciudades";
+import { trackEvent } from "./analytics";
 
 const TXT = {
   es: { regiones: "Regiones", ciudades: "Ciudades", todas: "Todas", destacados: "Destacados", destacado: "DESTACADO · PAGADO", proximos: "PRÓXIMAMENTE", hoyTitulo: "Qué hacer hoy", hoySub: "Eventos de hoy. Toca un pin del mapa para ver el evento.", verHoy: "Ver todos los de hoy", sinHoy: "Hoy no hay eventos publicados. Mira lo que viene esta semana.", verSemana: "Ver esta semana", mapa: "Mapa de los eventos de hoy", anterior: "Anterior", siguiente: "Siguiente", irA: "Ir al destacado", sinCoords: "sin ubicación en el mapa", regionLabel: { "Medellín": "Medellín", "Área Metropolitana": "Área Metropolitana", "Oriente Cercano": "Oriente Cercano" } },
@@ -52,7 +54,7 @@ const css = `
   .p27-region .n { font-weight: 500; opacity: 0.75; }
   .p27-ciudades { margin-top: 10px; align-items: center; }
   .p27-ciudades-label { flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--gold-text); }
-  .p27-ciudad { flex-shrink: 0; background: none; border: none; cursor: pointer; padding: 6px 4px; font: inherit; font-size: 14px; color: var(--p27-text); white-space: nowrap; min-height: 36px; }
+  .p27-ciudad { flex-shrink: 0; background: none; border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px 4px; font: inherit; font-size: 14px; color: var(--p27-text); white-space: nowrap; min-height: 36px; }
   .p27-ciudad:hover, .p27-ciudad:focus-visible { text-decoration: underline; }
   .p27-ciudad .n { color: var(--p27-muted); }
 
@@ -173,7 +175,13 @@ export function MenuRegiones2027({ events, lang, langPrefix, zonaActiva, onCiuda
       {ciudades.length > 0 && (
         <div className="p27-scroll p27-ciudades">
           <span className="p27-ciudades-label">{zonaActiva ? `${tx.regionLabel[zonaActiva]}:` : `${tx.ciudades}:`}</span>
-          {ciudades.map(c => (
+          {ciudades.map(c => c.n >= MIN_EVENTS_FOR_CIUDAD_PAGE ? (
+            // Ciudad con página propia (/ciudad/:slug, solo español): enlace real, indexable.
+            <Link key={`${c.zona}-${c.nombre}`} to={rutaCiudad(c.nombre)} className="p27-ciudad"
+              onClick={() => trackEvent({ action: "filtro_ciudad", category: "Filtros", label: c.nombre })}>
+              {c.nombre} <span className="n">({c.n})</span>
+            </Link>
+          ) : (
             <button key={`${c.zona}-${c.nombre}`} type="button" className="p27-ciudad" onClick={() => onCiudad(c.nombre, c.zona)}>
               {c.nombre} <span className="n">({c.n})</span>
             </button>

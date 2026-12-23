@@ -63,6 +63,26 @@ const MIN_EVENTS_FOR_GRATIS_PAGE = 10;
 // Centro/Envigado aparecerán solos cuando crucen el umbral.
 const MIN_EVENTS_FOR_BARRIO_PAGE = 15;
 
+// Páginas por ciudad (rediseño 2027) — igual a MIN_EVENTS_FOR_CIUDAD_PAGE en
+// src/ciudades.js y api/ciudad-og.js. Ciudad = municipio del Área Metropolitana
+// o del Oriente Cercano leído del campo place (misma regla que municipioDelEvento
+// en src/rediseno2027.js); Medellín no cuenta, ya tiene /medellin.
+const MIN_EVENTS_FOR_CIUDAD_PAGE = 8;
+const ZONAS_CON_CIUDADES = ["Área Metropolitana", "Oriente Cercano"];
+function ciudadDelEvento(ev) {
+  if (!ZONAS_CON_CIUDADES.includes(ev?.zona)) return null;
+  const partes = String(ev.place || "").split(",").map((p) => p.trim()).filter(Boolean);
+  let m = null;
+  const iAntioquia = partes.findIndex((p) => /^antioquia$/i.test(p));
+  if (iAntioquia > 0) m = partes[iAntioquia - 1];
+  else {
+    const ultima = (partes[partes.length - 1] || "").split(/\s[—-]\s/).pop().trim();
+    if (partes.length > 1 && ultima && !/\d/.test(ultima) && ultima.length <= 30) m = ultima;
+  }
+  if (!m || /^medell[ií]n$/i.test(m.trim())) return null;
+  return m.trim();
+}
+
 // Misma regla esGratis que src/priceLabel.js — duplicada aquí porque este
 // archivo corre en el runtime edge de Vercel, sin import de src/.
 const esGratis = (price) => {
@@ -73,7 +93,7 @@ const esGratis = (price) => {
 export default async function handler(_req) {
   // Traer eventos aprobados
   const eventsRes = await fetch(
-    `${SUPABASE_URL}/rest/v1/events?estado=eq.aprobado&select=id,title,organizer_name,fecha_real,category,price,barrio&order=fecha_real.asc`,
+    `${SUPABASE_URL}/rest/v1/events?estado=eq.aprobado&select=id,title,organizer_name,fecha_real,category,price,barrio,place,zona&order=fecha_real.asc`,
     { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } }
   );
   const events = await eventsRes.json();
@@ -96,6 +116,11 @@ export default async function handler(_req) {
   const barrioCounts = {};
   events.forEach(e => { if (e.barrio) barrioCounts[e.barrio] = (barrioCounts[e.barrio] || 0) + 1; });
   const qualifyingBarrios = Object.keys(barrioCounts).filter(b => barrioCounts[b] >= MIN_EVENTS_FOR_BARRIO_PAGE);
+
+  // Ciudades con eventos suficientes — mismo cálculo en vivo.
+  const ciudadCounts = {};
+  events.forEach(e => { const c = ciudadDelEvento(e); if (c) ciudadCounts[c] = (ciudadCounts[c] || 0) + 1; });
+  const qualifyingCiudades = Object.keys(ciudadCounts).filter(c => ciudadCounts[c] >= MIN_EVENTS_FOR_CIUDAD_PAGE);
 
   const today = new Date().toISOString().split("T")[0];
 
@@ -130,6 +155,14 @@ export default async function handler(_req) {
     // Páginas de barrio — mismo patrón de umbral dinámico que las categorías.
     ...qualifyingBarrios.map(b => `  <url>
     <loc>${BASE_URL}/barrio/${slugify(b)}</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.75</priority>
+    <lastmod>${today}</lastmod>
+  </url>`),
+
+    // Páginas por ciudad (rediseño 2027) — mismo patrón de umbral dinámico.
+    ...qualifyingCiudades.map(c => `  <url>
+    <loc>${BASE_URL}/ciudad/${slugify(c)}</loc>
     <changefreq>daily</changefreq>
     <priority>0.75</priority>
     <lastmod>${today}</lastmod>
