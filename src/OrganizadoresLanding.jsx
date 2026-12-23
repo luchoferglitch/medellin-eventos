@@ -10,6 +10,9 @@ const InstagramIcon = ({ size = 14, style }) => (
 const FacebookIcon = ({ size = 14, style }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
 );
+const YoutubeIcon = ({ size = 14, style }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+);
 const WhatsAppIcon = ({ size = 14, style }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 3.09L3 21"/><path d="M9 10a0.5 0.5 0 0 0 1 0V9a0.5 0.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a0.5 0.5 0 0 0 0-1h-1a0.5 0.5 0 0 0 0 1"/></svg>
 );
@@ -319,6 +322,7 @@ export default function OrganizadoresLanding() {
         <div style={{display:'flex', gap:16, justifyContent:'center', marginTop:12}}>
           <a href="https://www.instagram.com/medellinvibra.co/" target="_blank" rel="noopener noreferrer" style={{color:'#888', fontSize:13, textDecoration:'none', display:'inline-flex', alignItems:'center', gap:5}}><InstagramIcon size={13} />Instagram</a>
           <a href="https://www.facebook.com/profile.php?id=61591129902444" target="_blank" rel="noopener noreferrer" style={{color:'#888', fontSize:13, textDecoration:'none', display:'inline-flex', alignItems:'center', gap:5}}><FacebookIcon size={13} />Facebook</a>
+          <a href="https://www.youtube.com/@MedellinVibra" target="_blank" rel="noopener noreferrer" style={{color:'#888', fontSize:13, textDecoration:'none', display:'inline-flex', alignItems:'center', gap:5}}><YoutubeIcon size={13} />YouTube</a>
           <a href="mailto:hola@medellinvibra.co" style={{color:'#888', fontSize:13, textDecoration:'none', display:'inline-flex', alignItems:'center', gap:5}}><Mail size={13} />Correo</a>
           <a href={whatsappLink("Hola! Quiero publicar un evento en Medellin Vibra")} target="_blank" rel="noopener noreferrer" style={{color:'#888', fontSize:13, textDecoration:'none', display:'inline-flex', alignItems:'center', gap:5}}><WhatsAppIcon size={13} />WhatsApp</a>
         </div>
