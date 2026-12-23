@@ -67,7 +67,7 @@ const MIN_EVENTS_FOR_BARRIO_PAGE = 15;
 // src/ciudades.js y api/ciudad-og.js. Ciudad = municipio del Área Metropolitana
 // o del Oriente Cercano leído del campo place (misma regla que municipioDelEvento
 // en src/rediseno2027.js); Medellín no cuenta, ya tiene /medellin.
-const MIN_EVENTS_FOR_CIUDAD_PAGE = 8;
+const MIN_EVENTS_FOR_CIUDAD_PAGE = 5;
 const ZONAS_CON_CIUDADES = ["Área Metropolitana", "Oriente Cercano"];
 function ciudadDelEvento(ev) {
   if (!ZONAS_CON_CIUDADES.includes(ev?.zona)) return null;

@@ -32,7 +32,7 @@ const slugify = (str) =>
 // Umbral y helpers duplicados a propósito desde src/ciudades.js y
 // src/rediseno2027.js (runtime edge, sin import de src/). Si cambian allá,
 // cambian aquí también. También en api/sitemap.js.
-const MIN_EVENTS_FOR_CIUDAD_PAGE = 8;
+const MIN_EVENTS_FOR_CIUDAD_PAGE = 5;
 const ZONAS_CON_CIUDADES = ["Área Metropolitana", "Oriente Cercano"];
 const NOMBRE_REGION = {
   "Área Metropolitana": "el Área Metropolitana de Medellín",

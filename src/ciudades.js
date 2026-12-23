@@ -11,12 +11,14 @@
 // sitemap; si cae por debajo, la página manda al home y sale del sitemap.
 //
 // El umbral es más bajo que el de categorías (15) porque fuera de Medellín el
-// volumen es menor: el 23-dic-2026 Sabaneta tenía 13 y Rionegro 9.
+// volumen es menor. El 23-dic-2026, con 5, calificaban Sabaneta (13), Bello (9),
+// Rionegro (9), Envigado (7) e Itagüí (6). Lo eligió Luis para que más municipios
+// tengan página.
 // Duplicado a propósito en api/sitemap.js y api/ciudad-og.js (runtime edge, sin
 // import de src/): si lo cambias aquí, cámbialo allá.
 import { municipioDelEvento } from "./rediseno2027";
 
-export const MIN_EVENTS_FOR_CIUDAD_PAGE = 8;
+export const MIN_EVENTS_FOR_CIUDAD_PAGE = 5;
 
 export const ZONAS_CON_CIUDADES = ["Área Metropolitana", "Oriente Cercano"];
 
