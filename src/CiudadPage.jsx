@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "./supabase";
 import { trackEvent } from "./analytics";
+import { MapPin, Calendar } from "lucide-react";
 import { esGratis, formatPriceLabel } from "./priceLabel";
 import { buildEventSchema } from "./eventSchema.js";
 import {
@@ -82,7 +83,7 @@ export default function CiudadPage() {
   if (loading) return (
     <div style={{minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', background:'#f5f3ef', fontFamily:'sans-serif'}}>
       <div style={{textAlign:'center'}}>
-        <div style={{fontSize:48, marginBottom:16}}>📍</div>
+        <div style={{marginBottom:16, color:'#C8860A'}}><MapPin size={44} aria-hidden="true" /></div>
         <div style={{color:'#888', fontSize:15}}>Cargando eventos…</div>
       </div>
     </div>
@@ -102,14 +103,14 @@ export default function CiudadPage() {
       <div style={{height:140, background:'linear-gradient(135deg, #C8860A22, #C8860A44)', position:'relative', overflow:'hidden', display:'flex', alignItems:'center', justifyContent:'center'}}>
         {ev.image_url
           ? <img src={ev.image_url} alt={ev.title} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover'}} />
-          : <span style={{fontSize:56}}>{ev.emoji || '📅'}</span>
+          : <Calendar size={48} color="#C8860A" aria-hidden="true" />
         }
         <div style={{position:'absolute', inset:0, background:'linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.5) 100%)'}} />
       </div>
       <div style={{padding:'14px 16px'}}>
         <div style={{fontWeight:700, fontSize:14, color:'#1a1a1a', marginBottom:6, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden'}}>{ev.title}</div>
-        <div style={{fontSize:12, color:'#888', marginBottom:3}}>📅 {ev.date}{ev.time ? ` · ${ev.time}` : ''}</div>
-        <div style={{fontSize:12, color:'#888', marginBottom:8}}>📍 {ev.place}</div>
+        <div style={{fontSize:12, color:'#888', marginBottom:3, display:'flex', alignItems:'center', gap:4}}><Calendar size={12} aria-hidden="true" />{ev.date}{ev.time ? ` · ${ev.time}` : ''}</div>
+        <div style={{fontSize:12, color:'#888', marginBottom:8, display:'flex', alignItems:'center', gap:4}}><MapPin size={12} aria-hidden="true" style={{flexShrink:0}} />{ev.place}</div>
         {ev.description && (
           <div style={{fontSize:12, color:'#666', lineHeight:1.5, marginBottom:8}}>{truncateDesc(ev.description)}</div>
         )}
@@ -154,8 +155,8 @@ export default function CiudadPage() {
       </div>
 
       <div style={{background:'linear-gradient(135deg, #1C1915, #2a2520)', padding:'40px 24px', textAlign:'center'}}>
-        <span style={{display:'inline-block', background:'#C8860A', color:'white', padding:'4px 14px', borderRadius:100, fontSize:12, fontWeight:700, marginBottom:16}}>
-          📍 {ciudad.nombre}
+        <span style={{display:'inline-flex', alignItems:'center', gap:5, background:'#C8860A', color:'white', padding:'4px 14px', borderRadius:100, fontSize:12, fontWeight:700, marginBottom:16}}>
+          <MapPin size={13} aria-hidden="true" />{ciudad.nombre}
         </span>
         <h1 style={{fontFamily:"'Bebas Neue', sans-serif", fontSize:32, color:'white', margin:'0 0 12px', letterSpacing:1}}>{content.heading}</h1>
         <p style={{color:'rgba(255,255,255,0.7)', fontSize:14, lineHeight:1.6, maxWidth:560, margin:'0 auto'}}>{content.intro}</p>

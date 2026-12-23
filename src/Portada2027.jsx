@@ -70,12 +70,18 @@ const css = `
   .p27-flecha { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,244,224,.3); background: rgba(255,244,224,.06); color: #FFF4E0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .p27-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-radius: 20px; }
   .p27-track::-webkit-scrollbar { display: none; }
-  .p27-slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; height: 380px; border-radius: 20px; overflow: hidden; display: block; color: #FFF4E0; text-decoration: none; background: #2A251F; }
-  .p27-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .p27-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,18,16,0) 35%, rgba(20,18,16,.92) 100%); }
-  .p27-slide-txt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 22px 24px; }
+  /* 23-dic: el título ya no va encima del afiche (se pisaba con el texto propio del afiche).
+     Arriba el afiche completo (contain) sobre una copia desenfocada; abajo una franja oscura fija con el texto,
+     igual en modo claro y oscuro, así que el contraste no depende del tema ni de la imagen. */
+  .p27-slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; height: 400px; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; color: #FFF4E0; text-decoration: none; background: #141210; border: 1px solid rgba(255,244,224,.10); box-sizing: border-box; }
+  .p27-slide:focus-visible { outline: 3px solid #E0A21B; outline-offset: 2px; }
+  .p27-slide-img { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #2A251F; }
+  .p27-slide-img .fondo { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(20px) brightness(.5); }
+  .p27-slide-img .afiche { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .p27-slide-txt { flex-shrink: 0; background: #141210; border-top: 1px solid rgba(224,162,27,.30); padding: 12px 18px 14px; }
   .p27-badge { display: inline-block; background: #FFF4E0; color: #1a1205; font-weight: 700; font-size: 12px; padding: 5px 11px; border-radius: 999px; letter-spacing: .5px; }
-  .p27-slide h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 1px; font-size: clamp(34px, 5vw, 60px); line-height: .95; margin: 10px 0 8px; text-shadow: 0 2px 12px rgba(0,0,0,.4); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .p27-slide h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: .5px; font-size: clamp(24px, 2.4vw, 32px); line-height: 1; margin: 6px 0 6px; color: #FFF4E0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .p27-slide .p27-badge { font-size: 11px; padding: 4px 10px; }
   .p27-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; color: #f3e6cc; }
   .p27-meta span { display: inline-flex; align-items: center; gap: 5px; }
   .p27-puntos { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
@@ -99,15 +105,18 @@ const css = `
   .p27-pin { width: 18px; height: 18px; border-radius: 50%; background: #E0A21B; border: 2px solid #1a1205; box-shadow: 0 0 0 6px rgba(224,162,27,.28); }
 
   @media (min-width: 900px) {
-    .p27-slide { flex-basis: calc(66% - 7px); height: 400px; }
+    .p27-slide { flex-basis: calc(66% - 7px); height: 430px; }
     .p27-slide + .p27-slide { flex-basis: calc(34% - 7px); }
+    .p27-slide + .p27-slide h3 { font-size: 22px; }
+    .p27-slide + .p27-slide .p27-meta { font-size: 13px; }
   }
   @media (max-width: 768px) {
     .p27-menu { padding: 10px 14px 8px; }
     .p27-banner { margin: 14px 12px 0; padding: 12px; border-radius: 22px; }
-    .p27-slide { height: 340px; }
-    .p27-slide-txt { padding: 18px; }
-    .p27-slide h3 { font-size: 30px; }
+    .p27-slide { height: 380px; }
+    .p27-slide-txt { padding: 12px 14px 14px; }
+    .p27-slide h3 { font-size: 24px; }
+    .p27-meta { font-size: 13px; }
     .p27-flechas { display: none; }
     .p27-hoy { grid-template-columns: 1fr; padding: 22px 14px 4px; gap: 18px; }
     .p27-hoy h2 { font-size: 34px; }
@@ -167,7 +176,8 @@ export function MenuRegiones2027({ events, lang, langPrefix, zonaActiva, onCiuda
       <div className="p27-scroll">
         <Link to={langPrefix || "/"} className={`p27-region ${!zonaActiva ? "activa" : ""}`} aria-current={!zonaActiva ? "page" : undefined}>{tx.todas}</Link>
         {REGIONES_2027.map(({ zona, path }) => (
-          <Link key={zona} to={`${langPrefix}${path}`} className={`p27-region ${zonaActiva === zona ? "activa" : ""}`} aria-current={zonaActiva === zona ? "page" : undefined}>
+          <Link key={zona} to={`${langPrefix}${path}`} className={`p27-region ${zonaActiva === zona ? "activa" : ""}`} aria-current={zonaActiva === zona ? "page" : undefined}
+            onClick={() => trackEvent({ action: "filtro_zona", category: "Portada2027", label: zona })}>
             {tx.regionLabel[zona]} <span className="n">· {conteos[zona]?.total || 0}</span>
           </Link>
         ))}
@@ -225,8 +235,13 @@ export function BannerDestacados2027({ events, lang, langPrefix, onOpenEvent }) 
   const onScroll = () => {
     const el = trackRef.current;
     if (!el) return;
-    const ancho = el.children[0]?.offsetWidth || 1;
-    setActivo(Math.min(slides.length - 1, Math.round(el.scrollLeft / (ancho + 14))));
+    // Las tarjetas no miden lo mismo en computador (66 % / 34 %): se toma la más cercana al borde izquierdo.
+    let mejor = 0, dist = Infinity;
+    Array.from(el.children).forEach((c, i) => {
+      const d = Math.abs(c.offsetLeft - el.offsetLeft - el.scrollLeft);
+      if (d < dist) { dist = d; mejor = i; }
+    });
+    setActivo(mejor);
   };
 
   if (slides.length === 0) return null;
@@ -247,8 +262,11 @@ export function BannerDestacados2027({ events, lang, langPrefix, onOpenEvent }) 
         {slides.map((ev, i) => (
           <a key={ev.id} className="p27-slide" href={`${langPrefix}/evento/${slugify(ev.title)}-${ev.id}`}
             aria-label={`${ev.title}, ${i + 1} / ${slides.length}`}
-            onClick={(e) => clicTarjeta(e, () => onOpenEvent(ev, "banner_2027"))}>
-            {ev.imageUrl && <img src={ev.imageUrl} alt="" loading={i === 0 ? "eager" : "lazy"} />}
+            onClick={(e) => clicTarjeta(e, () => onOpenEvent(ev, "destacado", i + 1))}>
+            <div className="p27-slide-img" aria-hidden="true">
+              {ev.imageUrl && <img className="fondo" src={ev.imageUrl} alt="" loading={i === 0 ? "eager" : "lazy"} />}
+              {ev.imageUrl && <img className="afiche" src={ev.imageUrl} alt="" loading={i === 0 ? "eager" : "lazy"} />}
+            </div>
             <div className="p27-slide-txt">
               {sonDestacados && <span className="p27-badge">{tx.destacado}</span>}
               <h3>{ev.title}</h3>
@@ -324,7 +342,7 @@ export function HoyYMapa2027({ events, lang, langPrefix, zonaActiva, onOpenEvent
       const puntos = [];
       deHoy.filter(e => e.lat != null && e.lng != null).forEach(ev => {
         const m = L.marker([ev.lat, ev.lng], { icon: icono, title: ev.title, keyboard: true }).addTo(capa);
-        m.on("click", () => abrirRef.current(ev, "mapa_2027"));
+        m.on("click", () => abrirRef.current(ev, "mapa"));
         puntos.push([ev.lat, ev.lng]);
       });
       if (puntos.length > 1) map.fitBounds(puntos, { padding: [30, 30], maxZoom: 14 });
@@ -353,9 +371,9 @@ export function HoyYMapa2027({ events, lang, langPrefix, zonaActiva, onOpenEvent
         <h2 id="p27-hoy-titulo">{tx.hoyTitulo}</h2>
         <p className="p27-hoy-sub">{deHoy.length > 0 ? tx.hoySub : tx.sinHoy}</p>
         <div className="p27-lista">
-          {deHoy.slice(0, 4).map(ev => (
+          {deHoy.slice(0, 4).map((ev, i) => (
             <a key={ev.id} className="p27-item" href={`${langPrefix}/evento/${slugify(ev.title)}-${ev.id}`}
-              onClick={(e) => clicTarjeta(e, () => onOpenEvent(ev, "hoy_2027"))}>
+              onClick={(e) => clicTarjeta(e, () => onOpenEvent(ev, "hoy", i + 1))}>
               <div className="p27-item-img" style={ev.imageUrl ? { backgroundImage: `url(${ev.imageUrl})` } : undefined} aria-hidden="true" />
               <div style={{ minWidth: 0 }}>
                 <div className="p27-item-t">{ev.title}</div>

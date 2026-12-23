@@ -47,6 +47,7 @@ import catAcademicos from "./assets/cat-academicos.jpg";
 import PanelCrecimiento from "./PanelCrecimiento";
 import { esRediseno2027 } from "./rediseno2027";
 import { MenuRegiones2027, BannerDestacados2027, HoyYMapa2027, Estilos2027 } from "./Portada2027";
+import { Resto2027, Pie2027, css2027Resto } from "./Resto2027";
 
 // Iconos de marca (retirados de lucide-react; trazos originales MIT)
 const InstagramIcon = ({ size = 14, style }) => (
@@ -1764,10 +1765,71 @@ export default function App() {
     document.documentElement.classList.toggle("rediseno-2027", rediseno2027);
   }, [rediseno2027]);
 
+  // Tarjeta del proveedor destacado (espacio pagado): la usan el home actual y el rediseño 2027.
+  const renderProveedorDestacado = () => {
+    if (!featuredProveedor) return null;
+              const p = featuredProveedor;
+              const Icon = PROVIDER_TIPO_ICON[p.tipo_servicio] || Store;
+              const color = PROVIDER_TIPO_COLORS[p.tipo_servicio] || "var(--gold)";
+              return (
+                <div
+                  onClick={() => {
+                    trackEvent({ action: "click_proveedor_destacado", category: "Conversión", label: p.nombre });
+                    navigate("/proveedores");
+                  }}
+                  style={{
+                    background: "var(--surface)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 16,
+                    margin: "16px auto",
+                    maxWidth: 1080,
+                    overflow: "hidden",
+                    cursor: "pointer",
+                    display: "flex",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div style={{
+                    width: 160, height: 160, flexShrink: 0, position: "relative",
+                    background: `linear-gradient(135deg, ${color}22, ${color}44)`,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                  }}>
+                    {p.image_url
+                      ? <img src={p.image_url} alt={p.nombre} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                      : <Icon size={44} color={color} strokeWidth={1.5} />
+                    }
+                    {p.verificado && (
+                      <div style={{ position: "absolute", top: 10, right: 10, background: "var(--gold)", color: "white", padding: "3px 9px", borderRadius: 100, fontSize: 10, fontWeight: 700, zIndex: 1, display: "flex", alignItems: "center", gap: 3 }}>
+                        <BadgeCheck size={11} />Verificado
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ flex: "1 1 260px", minWidth: 0, padding: "16px 20px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
+                    <span style={{ display: "inline-flex", alignSelf: "flex-start", alignItems: "center", gap: 5, background: "rgba(200,134,10,0.12)", color: "var(--gold-text)", padding: "3px 10px", borderRadius: 100, fontSize: 11, fontWeight: 700 }}>
+                      <Store size={11} />{t.featuredProviderBadge}
+                    </span>
+                    <div style={{ fontSize: 17, fontWeight: 700, color: "var(--text)" }}>{p.nombre}</div>
+                    <span style={{ display: "inline-block", alignSelf: "flex-start", background: `${color}1a`, color, padding: "2px 10px", borderRadius: 100, fontSize: 11, fontWeight: 700 }}>{p.tipo_servicio}</span>
+                    {p.descripcion && (
+                      <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>
+                        {p.descripcion.length > 120 ? p.descripcion.slice(0, 120).trimEnd() + "…" : p.descripcion}
+                      </div>
+                    )}
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "var(--gold-text)", marginTop: 4 }}>{t.featuredProviderBtn}</div>
+                  </div>
+                </div>
+              );
+  };
+
   // Portada 2027: abrir el mismo modal de detalle que el resto del home.
-  const abrirEvento2027 = (ev) => {
+  // origen: "destacado" (banner), "hoy", "mapa", "carril_<id>" o "listado"; pos = posición (1, 2, 3…).
+  const abrirEvento2027 = (ev, origen, pos) => {
     setSelectedEvent(ev);
     trackEvent({ action: "ver_detalle_evento", category: "Interaccion", label: ev.title });
+    if (origen) {
+      const accion = origen.startsWith("carril_") ? "clic_carril" : `clic_${origen}`;
+      trackEvent({ action: accion, category: "Portada2027", label: origen.startsWith("carril_") ? `${origen.slice(7)}: ${ev.title}` : ev.title, value: pos });
+    }
   };
 
   // Portada 2027: una ciudad del menú filtra el listado por su nombre dentro de su región.
@@ -1944,6 +2006,7 @@ export default function App() {
             {rediseno2027 && (
               <>
                 <Estilos2027 />
+                <style>{css2027Resto}</style>
                 <MenuRegiones2027 events={events} lang={lang} langPrefix={langPrefix} zonaActiva={zonaPageConfig?.zona || null} onCiudad={elegirCiudad2027} />
                 <BannerDestacados2027 events={events} lang={lang} langPrefix={langPrefix} onOpenEvent={abrirEvento2027} />
               </>
@@ -1955,6 +2018,69 @@ export default function App() {
             )}
 
             <NewsletterCTAs t={t} alreadySubscribed={alreadySubscribed} showPopup={showPopup} showStickyFooter={showStickyFooter} subEmail={subEmail} setSubEmail={setSubEmail} handleSubscribe={handleSubscribe} dismissPopup={dismissPopup} dismissSticky={dismissSticky} />
+            {rediseno2027 && (
+              <Resto2027
+                events={events} displayList={displayList} loading={loading} lang={lang} langPrefix={langPrefix}
+                zonaActiva={zonaPageConfig?.zona || null}
+                activeDateFilter={activeDateFilter} setActiveDateFilter={setActiveDateFilter}
+                activeFilter={activeFilter} setActiveFilter={setActiveFilter}
+                activeIntenciones={activeIntenciones} setActiveIntenciones={setActiveIntenciones}
+                search={search} setSearch={setSearch}
+                cats={CATS.filter(c => c !== "Todos")} catLabel={(c) => t[CAT_LABEL_KEY[c]] || c}
+                intenciones={INTENCIONES_CONFIG.map(({ value, labelKey }) => ({ value, label: t[labelKey] || value }))}
+                imagenDe={(ev) => (ev.imageUrl && !ev.imageUrl.includes("default-fallback")) ? ev.imageUrl : (getCatConfig(ev.cat).img || ev.imageUrl)}
+                proximaDe={(ev) => { const p = getProximaFecha(ev); return p ? `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, "0")}-${String(p.getDate()).padStart(2, "0")}` : null; }}
+                onOpenEvent={abrirEvento2027}
+                isSaved={(id) => saved.includes(id)} toggleSave={toggleSave}
+                adminExtra={isAdmin ? (ev) => (
+                  <select className="r27-admin-tag" aria-label="Tag (admin)" value={ev.tag || ""} onChange={(e) => handleAdminSetTag(ev.id, e.target.value || null)}>
+                    <option value="">Sin tag</option>
+                    {ADMIN_TAGS.map(tg => <option key={tg} value={tg}>{tg}</option>)}
+                  </select>
+                ) : null}
+                hayOtrosFiltros={!!fechaElegida || cercaDeMi || !!activeTagFilter}
+                limpiarOtrosFiltros={() => { if (fechaElegida) handleFechaElegida(null); setActiveTagFilter(null); if (cercaDeMi) activarCercaDeMi(); }}
+                slotFiltrosExtra={(
+                  <>
+                    <FiltroCalendario
+                      eventos={events.map(paraCalendario)}
+                      fechaSeleccionada={fechaElegida}
+                      onSeleccionar={handleFechaElegida}
+                      pickDateLabel={t.pickDate}
+                      meses={t.mesesLargos.split(",")}
+                      diasAbrev={t.diasSemanaAbrev.split(",")}
+                      mesesAbrev={t.mesesAbrev.split(",")}
+                    />
+                    <button className={`filter-chip ${cercaDeMi?"active":""}`} onClick={activarCercaDeMi} disabled={buscandoUbicacion} style={{whiteSpace:'nowrap'}}>
+                      {buscandoUbicacion ? t.cercaDeMiLoading : cercaDeMi ? t.cercaDeMiActive : t.cercaDeMiDefault}
+                    </button>
+                    {cercaDeMi && (
+                      <select value={radioKm} onChange={(e) => setRadioKm(Number(e.target.value))} className="filter-chip" style={{cursor:'pointer'}} aria-label="Radio">
+                        <option value={10}>10 km</option>
+                        <option value={20}>20 km</option>
+                        <option value={50}>50 km</option>
+                      </select>
+                    )}
+                  </>
+                )}
+                slotAviso={relajado && !loading ? (
+                  <div style={{background:'var(--surface2)', border:'1px solid var(--border)', borderLeft:'4px solid var(--gold)', borderRadius:12, padding:'14px 18px', margin:'0 24px 16px'}}>
+                    <div style={{fontSize:14, color:'var(--muted)'}}>
+                      No hay eventos {FILTER_DIMENSIONS.filter(d => relajado.dropped.includes(d) || relajado.kept.includes(d)).map(describeDimension).filter(Boolean).join(" ")}.
+                    </div>
+                    <div style={{fontSize:15, fontWeight:600, color:'var(--text)', marginTop:2}}>
+                      Aflojamos {relajado.dropped.map(describeDimension).filter(Boolean).join(" y ")}
+                      {relajado.kept.length > 0 ? ` — estos son los ${relajado.events.length} ${relajado.kept.map(describeDimension).filter(Boolean).join(" ")} que sí encontramos.` : ` — estos son los ${relajado.events.length} eventos que sí encontramos.`}
+                    </div>
+                  </div>
+                ) : null}
+                slotProveedor={renderProveedorDestacado()}
+                onPublicar={() => { if (user) setShowCreate(true); else { localStorage.setItem("pendingCreate", "1"); setAuthTab("register"); setShowAuth(true); } }}
+                gridRef={filtersRef}
+                viewMode={viewMode} setViewMode={setViewMode}
+              />
+            )}
+            {!rediseno2027 && (<>
             <div className="zona-group-wrap" ref={filtersRef}>
               <div className="section-title zona-group-title">{t.zonaFilterSectionTitle}</div>
               <div className="filters-bar" style={{borderBottom:'none',paddingBottom:4,paddingTop:0}}>
@@ -2143,59 +2269,7 @@ export default function App() {
               </button>
             </div>
 
-            {featuredProveedor && (() => {
-              const p = featuredProveedor;
-              const Icon = PROVIDER_TIPO_ICON[p.tipo_servicio] || Store;
-              const color = PROVIDER_TIPO_COLORS[p.tipo_servicio] || "var(--gold)";
-              return (
-                <div
-                  onClick={() => {
-                    trackEvent({ action: "click_proveedor_destacado", category: "Conversión", label: p.nombre });
-                    navigate("/proveedores");
-                  }}
-                  style={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 16,
-                    margin: "16px auto",
-                    maxWidth: 1080,
-                    overflow: "hidden",
-                    cursor: "pointer",
-                    display: "flex",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <div style={{
-                    width: 160, height: 160, flexShrink: 0, position: "relative",
-                    background: `linear-gradient(135deg, ${color}22, ${color}44)`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    {p.image_url
-                      ? <img src={p.image_url} alt={p.nombre} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-                      : <Icon size={44} color={color} strokeWidth={1.5} />
-                    }
-                    {p.verificado && (
-                      <div style={{ position: "absolute", top: 10, right: 10, background: "var(--gold)", color: "white", padding: "3px 9px", borderRadius: 100, fontSize: 10, fontWeight: 700, zIndex: 1, display: "flex", alignItems: "center", gap: 3 }}>
-                        <BadgeCheck size={11} />Verificado
-                      </div>
-                    )}
-                  </div>
-                  <div style={{ flex: "1 1 260px", minWidth: 0, padding: "16px 20px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
-                    <span style={{ display: "inline-flex", alignSelf: "flex-start", alignItems: "center", gap: 5, background: "rgba(200,134,10,0.12)", color: "var(--gold-text)", padding: "3px 10px", borderRadius: 100, fontSize: 11, fontWeight: 700 }}>
-                      <Store size={11} />{t.featuredProviderBadge}
-                    </span>
-                    <div style={{ fontSize: 17, fontWeight: 700, color: "var(--text)" }}>{p.nombre}</div>
-                    <span style={{ display: "inline-block", alignSelf: "flex-start", background: `${color}1a`, color, padding: "2px 10px", borderRadius: 100, fontSize: 11, fontWeight: 700 }}>{p.tipo_servicio}</span>
-                    {p.descripcion && (
-                      <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>
-                        {p.descripcion.length > 120 ? p.descripcion.slice(0, 120).trimEnd() + "…" : p.descripcion}
-                      </div>
-                    )}
-                    <div style={{ fontSize: 13, fontWeight: 700, color: "var(--gold-text)", marginTop: 4 }}>{t.featuredProviderBtn}</div>
-                  </div>
-                </div>
-              );
-            })()}
+            {renderProveedorDestacado()}
 
             <div style={{
               background: "var(--surface2)",
@@ -2512,6 +2586,7 @@ export default function App() {
                 </div>
               )}
             </div>
+            </>)}
 
             <div style={{background:'linear-gradient(135deg, #1a1a1a, #2a1a00)', padding:'32px 24px', borderTop:'1px solid var(--border)', borderBottom:'1px solid var(--border)'}}>
               <div style={{maxWidth:1200, margin:'0 auto'}}>
@@ -2992,6 +3067,14 @@ export default function App() {
           </div>
         )}
 
+        {rediseno2027 ? (
+          <div style={{display: activeTab === 'map' || activeTab === 'admin' ? 'none' : 'block'}}>
+            <Pie2027 lang={lang} langPrefix={langPrefix} navigate={navigate}
+              subEmail={subEmail} setSubEmail={setSubEmail} subNombre={subNombre} setSubNombre={setSubNombre}
+              honeypot={honeypot} setHoneypot={setHoneypot} handleSubscribe={handleSubscribe} subLoading={subLoading} subDone={subDone}
+              iconos={{ InstagramIcon, FacebookIcon, YoutubeIcon }} />
+          </div>
+        ) : (
         <footer style={{background:'var(--surface2)', borderTop:'1px solid var(--border)', display: activeTab === 'map' || activeTab === 'admin' ? 'none' : 'block'}}>
           <div style={{background:'var(--dark)', padding:'32px 24px', textAlign:'center'}}>
             {subDone ? (
@@ -3047,6 +3130,7 @@ export default function App() {
             </div>
           </div>
         </footer>
+        )}
 
         <nav className="bottom-nav">
           <button className={`bottom-nav-item ${activeTab==="home"?"active":""}`} onClick={()=>{setActiveTab("home"); trackEvent({ action: "cambiar_tab_bottom", category: "Navegacion", label: "home" });}}>
