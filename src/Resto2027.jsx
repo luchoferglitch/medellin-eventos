@@ -271,9 +271,9 @@ export function Resto2027(props) {
 
   const vig = useMemo(() => events.filter(e => vigente(e, hoy) && (!zonaActiva || e.zona === zonaActiva)), [events, hoy, zonaActiva]);
   // En los carriles van primero los eventos puntuales o que empiezan pronto, y al final las
-  // temporadas largas que ya empezaron (exposiciones, alumbrados): si no, una sola sala con
+  // temporadas largas que ya empezaron y siguen más de una semana (exposiciones, alumbrados): si no, una sola sala con
   // varias exposiciones vigentes llena todo el carril.
-  const enCurso = (e) => !e.recurrencia && e.fechaReal && e.fechaReal < hoy;
+  const enCurso = (e) => !e.recurrencia && !!e.fechaReal && e.fechaReal < hoy && (e.fechaFin || e.fechaReal) > sumarDias(hoy, 7);
   const ordenar = (lista) => [...lista].sort((a, b) =>
     (enCurso(a) - enCurso(b)) || inicioEfectivo(a, hoy, proximaDe).localeCompare(inicioEfectivo(b, hoy, proximaDe)));
 
