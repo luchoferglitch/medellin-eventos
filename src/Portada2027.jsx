@@ -105,8 +105,10 @@ const css = `
   .p27-pin { width: 18px; height: 18px; border-radius: 50%; background: #E0A21B; border: 2px solid #1a1205; box-shadow: 0 0 0 6px rgba(224,162,27,.28); }
 
   @media (min-width: 900px) {
-    .p27-slide { flex-basis: calc(66% - 7px); height: 430px; }
-    .p27-slide + .p27-slide { flex-basis: calc(34% - 7px); }
+    /* Tercios exactos (con 14 px de separación): la primera ocupa dos tercios y las demás uno.
+       Así, al llegar al final del carrusel, el borde izquierdo siempre cae en una tarjeta y ninguna queda cortada. */
+    .p27-slide { flex-basis: calc((100% - 28px) * 2 / 3 + 14px); height: 430px; }
+    .p27-slide + .p27-slide { flex-basis: calc((100% - 28px) / 3); }
     .p27-slide + .p27-slide h3 { font-size: 22px; }
     .p27-slide + .p27-slide .p27-meta { font-size: 13px; }
   }

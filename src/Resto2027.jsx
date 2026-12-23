@@ -270,7 +270,12 @@ export function Resto2027(props) {
   const panelRef = useRef(null);
 
   const vig = useMemo(() => events.filter(e => vigente(e, hoy) && (!zonaActiva || e.zona === zonaActiva)), [events, hoy, zonaActiva]);
-  const ordenar = (lista) => [...lista].sort((a, b) => inicioEfectivo(a, hoy, proximaDe).localeCompare(inicioEfectivo(b, hoy, proximaDe)));
+  // En los carriles van primero los eventos puntuales o que empiezan pronto, y al final las
+  // temporadas largas que ya empezaron (exposiciones, alumbrados): si no, una sola sala con
+  // varias exposiciones vigentes llena todo el carril.
+  const enCurso = (e) => !e.recurrencia && e.fechaReal && e.fechaReal < hoy;
+  const ordenar = (lista) => [...lista].sort((a, b) =>
+    (enCurso(a) - enCurso(b)) || inicioEfectivo(a, hoy, proximaDe).localeCompare(inicioEfectivo(b, hoy, proximaDe)));
 
   const carriles = useMemo(() => {
     const f = rangoFinde(hoy), s = rangoSemana(hoy);
@@ -288,7 +293,12 @@ export function Resto2027(props) {
       { id: "familia", titulo: tx.familiaTitulo, sub: tx.familiaSub, ver: { intencion: "con_ninos" },
         eventos: ordenar(vig.filter(e => e.intenciones?.includes("con_ninos"))) },
     ];
-    return lista.map(c => c.eventos ? { ...c, eventos: c.eventos.slice(0, 12) } : c);
+    // Máximo dos eventos del mismo lugar por carril, para que se vea la variedad de la agenda.
+    const variado = (evs) => {
+      const n = {};
+      return evs.filter(e => { const k = String(e.place || "").split(",")[0].trim().toLowerCase(); n[k] = (n[k] || 0) + 1; return n[k] <= 2; });
+    };
+    return lista.map(c => c.eventos ? { ...c, eventos: variado(c.eventos).slice(0, 12) } : c);
   }, [vig, hoy, lang, langPrefix]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const conteoCat = useMemo(() => {
@@ -532,7 +542,7 @@ export function Pie2027({ lang, langPrefix, navigate, subEmail, setSubEmail, sub
 export const css2027Resto = `
   .r27 { --r27-bg: #F5F3EF; --r27-card: #FFFFFF; --r27-line: rgba(0,0,0,0.10); --r27-text: #1a1a1a; --r27-muted: #5f5648; --r27-chip: #FFFFFF; --r27-panel: #FFFFFF; --r27-gratis: #157A3B; }
   .dark-mode .r27 { --r27-bg: #1C1915; --r27-card: #2A251F; --r27-line: rgba(255,244,224,0.12); --r27-text: #FFF4E0; --r27-muted: #e6d9bf; --r27-chip: #2A251F; --r27-panel: #24201B; --r27-gratis: #7FD49B; }
-  .r27 { color: var(--r27-text); font-family: var(--font-body); background: var(--r27-bg); padding-bottom: 8px; }
+  .r27 { color: var(--r27-text); font-family: var(--font-body); background: var(--r27-bg); padding-bottom: 8px; text-align: left; }
   .r27 h2, .r27 h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 1px; margin: 0; }
   .r27 .solo-movil { display: none; }
   .r27-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -621,7 +631,7 @@ export const css2027Resto = `
   .r27-btn.alt { background: transparent; color: #E0A21B; }
   .r27-btn:disabled { opacity: .7; cursor: default; }
 
-  .r27-pie { margin-top: 40px; border-top: 1px solid rgba(224,162,27,.25); background: #141210; color: #FFF4E0; }
+  .r27-pie { text-align: left; margin-top: 40px; border-top: 1px solid rgba(224,162,27,.25); background: #141210; color: #FFF4E0; }
   .r27-pie-in { max-width: 1280px; margin: 0 auto; padding: 44px 24px 28px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.4fr; gap: 32px; box-sizing: border-box; }
   .r27-pie h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 1px; font-size: 22px; color: #E0A21B; margin: 0 0 12px; }
   .r27-pie p { color: #e6d9bf; font-size: 14px; line-height: 1.6; margin: 0 0 12px; }
