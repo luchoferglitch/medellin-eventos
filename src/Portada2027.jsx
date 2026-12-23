@@ -318,6 +318,23 @@ export function HoyYMapa2027({ events, lang, langPrefix, zonaActiva, onOpenEvent
 
   const deHoy = useMemo(() => events.filter(e => ocurreHoy(e, hoy) && (!zonaActiva || e.zona === zonaActiva)), [events, hoy, zonaActiva]);
 
+  // Lista de 4 (23-dic): primero lo que pasa hoy (puntual o que empieza hoy) y al final las temporadas
+  // largas ya empezadas; un solo evento por lugar, para que un museo con varias salas no llene la lista.
+  // El mapa sigue mostrando todos los eventos de hoy.
+  const listaHoy = useMemo(() => {
+    const largo = (e) => !e.recurrencia && e.fechaReal && e.fechaReal < hoy ? 1 : 0;
+    const vistos = new Set();
+    return [...deHoy]
+      .sort((x, y) => largo(x) - largo(y))
+      .filter(e => {
+        const k = String(e.place || "").split(",")[0].trim().toLowerCase();
+        if (vistos.has(k)) return false;
+        vistos.add(k);
+        return true;
+      })
+      .slice(0, 4);
+  }, [deHoy, hoy]);
+
   // El mapa se carga solo cuando la sección entra en pantalla (no pesa en el primer render del celular).
   useEffect(() => {
     const el = mapaRef.current;
@@ -373,7 +390,7 @@ export function HoyYMapa2027({ events, lang, langPrefix, zonaActiva, onOpenEvent
         <h2 id="p27-hoy-titulo">{tx.hoyTitulo}</h2>
         <p className="p27-hoy-sub">{deHoy.length > 0 ? tx.hoySub : tx.sinHoy}</p>
         <div className="p27-lista">
-          {deHoy.slice(0, 4).map((ev, i) => (
+          {listaHoy.map((ev, i) => (
             <a key={ev.id} className="p27-item" href={`${langPrefix}/evento/${slugify(ev.title)}-${ev.id}`}
               onClick={(e) => clicTarjeta(e, () => onOpenEvent(ev, "hoy", i + 1))}>
               <div className="p27-item-img" style={ev.imageUrl ? { backgroundImage: `url(${ev.imageUrl})` } : undefined} aria-hidden="true" />
