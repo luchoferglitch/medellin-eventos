@@ -45,7 +45,7 @@ import catGastronomia from "./assets/cat-gastronomia.jpg";
 import catBienestar from "./assets/cat-bienestar.jpg";
 import catAcademicos from "./assets/cat-academicos.jpg";
 import PanelCrecimiento from "./PanelCrecimiento";
-import { esRediseno2027 } from "./rediseno2027";
+import { esRediseno2027, hoyBogota, vigente } from "./rediseno2027";
 import { MenuRegiones2027, BannerDestacados2027, HoyYMapa2027, Estilos2027 } from "./Portada2027";
 import { Resto2027, Pie2027, css2027Resto } from "./Resto2027";
 
@@ -804,6 +804,8 @@ export default function App() {
     navigate(targetBase === "/" ? (newPrefix || "/") : `${newPrefix}${targetBase}`);
   };
   const [events, setEvents] = useState([]);
+  // Destacados pagados vigentes: deciden si el carrusel de la portada va arriba (Destacados) o después de "Qué hacer hoy" (Próximamente).
+  const hayDestacadosPagados = useMemo(() => { const h = hoyBogota(); return events.some(e => e.tag === "Destacado" && vigente(e, h)); }, [events]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
@@ -2007,14 +2009,19 @@ export default function App() {
               <>
                 <Estilos2027 />
                 <style>{css2027Resto}</style>
-                <MenuRegiones2027 events={events} lang={lang} langPrefix={langPrefix} zonaActiva={zonaPageConfig?.zona || null} onCiudad={elegirCiudad2027} />
-                <BannerDestacados2027 events={events} lang={lang} langPrefix={langPrefix} onOpenEvent={abrirEvento2027} />
               </>
             )}
+            {/* Orden 2027 (23-dic): banner con buscador → regiones y ciudades → Qué hacer hoy → Próximamente.
+                Con destacados pagados vigentes, el carrusel sube justo debajo del menú, por encima de "Qué hacer hoy". */}
             <HeroBanner temporada={temporada} search={search} setSearch={(val) => { setSearch(val); if(val.length > 2) trackEvent({ action: "busqueda", category: "Interaccion", label: val }); }} stats={stats} t={t} lang={lang} heroTitle={zonaPageConfig?.heroTitle} heroSubtitle={zonaPageConfig?.heroSubtitle} />
 
             {rediseno2027 && (
-              <HoyYMapa2027 events={events} lang={lang} langPrefix={langPrefix} zonaActiva={zonaPageConfig?.zona || null} onOpenEvent={abrirEvento2027} />
+              <>
+                <MenuRegiones2027 events={events} lang={lang} langPrefix={langPrefix} zonaActiva={zonaPageConfig?.zona || null} onCiudad={elegirCiudad2027} />
+                {hayDestacadosPagados && <BannerDestacados2027 events={events} lang={lang} langPrefix={langPrefix} onOpenEvent={abrirEvento2027} />}
+                <HoyYMapa2027 events={events} lang={lang} langPrefix={langPrefix} zonaActiva={zonaPageConfig?.zona || null} onOpenEvent={abrirEvento2027} />
+                {!hayDestacadosPagados && <BannerDestacados2027 events={events} lang={lang} langPrefix={langPrefix} onOpenEvent={abrirEvento2027} />}
+              </>
             )}
 
             <NewsletterCTAs t={t} alreadySubscribed={alreadySubscribed} showPopup={showPopup} showStickyFooter={showStickyFooter} subEmail={subEmail} setSubEmail={setSubEmail} handleSubscribe={handleSubscribe} dismissPopup={dismissPopup} dismissSticky={dismissSticky} />
