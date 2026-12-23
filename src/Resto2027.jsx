@@ -312,12 +312,14 @@ export function Resto2027(props) {
   // Volver a la primera página cada vez que cambia lo que se está filtrando.
   useEffect(() => { setVisibles(POR_PAGINA); }, [activeDateFilter, activeFilter, activeIntenciones, search, zonaActiva, hayOtrosFiltros]);
 
-  // Panel "Más filtros": se cierra con Escape.
+  // Panel "Más filtros": se cierra con Escape o al tocar fuera.
   useEffect(() => {
     if (!panel) return;
     const k = (e) => { if (e.key === "Escape") setPanel(false); };
+    const fuera = (e) => { if (!e.target.closest?.(".r27-sticky")) setPanel(false); };
     window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    document.addEventListener("pointerdown", fuera);
+    return () => { window.removeEventListener("keydown", k); document.removeEventListener("pointerdown", fuera); };
   }, [panel]);
 
   const irALista = () => setTimeout(() => gridRef?.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
@@ -354,12 +356,15 @@ export function Resto2027(props) {
   ];
   const nFiltrosPanel = (activeFilter !== "Todos" ? 1 : 0) + activeIntenciones.length + (hayOtrosFiltros ? 1 : 0);
 
-  const lista = displayList.slice(0, visibles);
+  // Mismo criterio que los carriles: las temporadas largas ya empezadas van al final del listado.
+  const ordenada = useMemo(() => ordenar(displayList), [displayList, hoy]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lista = ordenada.slice(0, visibles);
   const quedan = Math.max(0, displayList.length - visibles);
   const tituloLista = search ? tx.resultados(search) : filtrando ? tx.conFiltros : tx.todos;
 
   return (
     <div className="r27">
+      <div className="r27-sticky">
       <div className="r27-fbar" role="toolbar" aria-label={tx.filtros}>
         <div className="r27-fscroll">
           <button type="button" className={`r27-chip solo-pc ${!filtrando ? "on" : ""}`} aria-pressed={!filtrando} onClick={elegirTodo}>{tx.todo}</button>
@@ -408,6 +413,7 @@ export function Resto2027(props) {
           </div>
         </div>
       )}
+      </div>
 
       {!filtrando && carriles.map(c => c.id === "franja" ? (
         <section key="franja" className="r27-franja" aria-label={tx.franjaTituloCorto}>
@@ -547,7 +553,8 @@ export const css2027Resto = `
   .r27 .solo-movil { display: none; }
   .r27-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .r27-fbar { position: sticky; top: 60px; z-index: 50; display: flex; align-items: center; gap: 10px; padding: 12px 24px; background: color-mix(in srgb, var(--r27-bg) 96%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--r27-line); }
+  .r27-sticky { position: sticky; top: 60px; z-index: 50; }
+  .r27-fbar { display: flex; align-items: center; gap: 10px; padding: 12px 24px; background: color-mix(in srgb, var(--r27-bg) 96%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--r27-line); }
   .r27-fscroll { display: flex; align-items: center; gap: 10px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
   .r27-fscroll::-webkit-scrollbar { display: none; }
   .r27-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--r27-line); background: var(--r27-chip); color: var(--r27-text); font: inherit; font-size: 14px; font-weight: 700; min-height: 42px; cursor: pointer; white-space: nowrap; box-sizing: border-box; }
@@ -560,7 +567,7 @@ export const css2027Resto = `
   .r27-n { background: #E0A21B; color: #1a1205; border-radius: 999px; font-size: 12px; min-width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
   .r27-sep { width: 1px; height: 28px; background: var(--r27-line); flex-shrink: 0; }
 
-  .r27-panel { position: relative; margin: 0 24px; border: 1px solid rgba(224,162,27,.45); border-top: none; border-radius: 0 0 22px 22px; background: var(--r27-panel); padding: 20px 56px 22px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .r27-panel { position: absolute; left: 24px; right: 24px; top: 100%; max-height: calc(100vh - 160px); overflow-y: auto; box-shadow: 0 18px 40px rgba(0,0,0,.25); box-sizing: border-box; margin: 0; border: 1px solid rgba(224,162,27,.45); border-top: none; border-radius: 0 0 22px 22px; background: var(--r27-panel); padding: 20px 56px 22px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   .r27-panel h3 { font-size: 22px; color: var(--gold-text); margin-bottom: 10px; }
   .r27-cerrar { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--r27-line); background: none; color: var(--r27-text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .r27-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -631,7 +638,7 @@ export const css2027Resto = `
   .r27-btn.alt { background: transparent; color: #E0A21B; }
   .r27-btn:disabled { opacity: .7; cursor: default; }
 
-  .r27-pie { text-align: left; margin-top: 40px; border-top: 1px solid rgba(224,162,27,.25); background: #141210; color: #FFF4E0; }
+  .r27-pie { text-align: left; margin-top: 0; border-top: 1px solid rgba(224,162,27,.25); background: #141210; color: #FFF4E0; }
   .r27-pie-in { max-width: 1280px; margin: 0 auto; padding: 44px 24px 28px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.4fr; gap: 32px; box-sizing: border-box; }
   .r27-pie h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 1px; font-size: 22px; color: #E0A21B; margin: 0 0 12px; }
   .r27-pie p { color: #e6d9bf; font-size: 14px; line-height: 1.6; margin: 0 0 12px; }
@@ -661,7 +668,7 @@ export const css2027Resto = `
     .r27-chip { padding: 8px 14px; font-size: 14px; min-height: 40px; }
     .r27-mas { width: 44px; justify-content: center; padding: 0; position: relative; }
     .r27-mas .r27-n { position: absolute; top: -4px; right: -4px; }
-    .r27-panel { margin: 0 10px; grid-template-columns: 1fr; padding: 18px 16px 20px; gap: 18px; }
+    .r27-panel { left: 10px; right: 10px; grid-template-columns: 1fr; padding: 18px 16px 20px; gap: 18px; }
     .r27-rail { padding: 26px 0 2px; }
     .r27-rh { padding: 0 14px; margin-bottom: 12px; }
     .r27-rh h2 { font-size: 30px; }
