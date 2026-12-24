@@ -51,6 +51,9 @@ export default async function handler(req) {
   // organizador no está normalizado a slug en la base.
   let events = [];
   let organizerName = "";
+  // true solo si Supabase respondió bien en todas las páginas: un fallo de red
+  // o de la base nunca debe convertirse en un 410 sobre un organizador real.
+  let consultaCompleta = false;
   try {
     // PostgREST devuelve como máximo 1000 filas por consulta. Con aprobados +
     // archivados ya pasamos de 1900 (dic 2026), y como el orden es por fecha
@@ -66,9 +69,9 @@ export default async function handler(req) {
         { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
       );
       const page = await res.json();
-      if (!Array.isArray(page)) break;
+      if (!res.ok || !Array.isArray(page)) break;
       data.push(...page);
-      if (page.length < PAGE) break;
+      if (page.length < PAGE) { consultaCompleta = true; break; }
     }
     if (data.length > 0) {
       events = data.filter((e) => e.organizer_name && slugify(e.organizer_name) === slug);
@@ -76,8 +79,27 @@ export default async function handler(req) {
     }
   } catch { /* sin datos: cae al fallback de abajo */ }
 
-  // 3. Sin organizador con ese slug: servir el shell tal cual (igual que
-  // OrganizadorPage.jsx redirige al home cuando no hay eventos con ese slug).
+  // 3a. Organizador que ya no existe (renombrado o con todos sus eventos
+  // borrados), con la consulta completa: 410 Gone con noindex, mismo criterio
+  // que los eventos borrados en api/og.js (ADR-004). Antes se servía el shell
+  // sin canonical y Search Console lo reportaba como "Duplicada: el usuario no
+  // ha indicado ninguna versión canónica" (dic 2026). Las personas no pasan por
+  // aquí y siguen llegando al home por OrganizadorPage.jsx.
+  if (!organizerName && consultaCompleta) {
+    return new Response(
+      `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Este organizador ya no está disponible · Medellín Vibra</title></head><body><p>Este organizador ya no tiene eventos en Medellín Vibra. <a href="${DOMINIO}/">Ver la agenda cultural de Medellín</a></p></body></html>`,
+      {
+        status: 410,
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "x-robots-tag": "noindex",
+          "cache-control": "public, s-maxage=300, stale-while-revalidate=600",
+        },
+      }
+    );
+  }
+
+  // 3b. Sin datos (fallo de la base): servir el shell tal cual.
   if (!organizerName) {
     return new Response(shell, {
       headers: {

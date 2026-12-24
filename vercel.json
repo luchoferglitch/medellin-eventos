@@ -47,7 +47,29 @@
       "destination": "/api/og?slug=:slug"
     },
     {
+      "source": "/:lang(en|pt|fr)/evento/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(facebookexternalhit|facebookcatalog|twitterbot|whatsapp|linkedinbot|telegrambot|slackbot|googlebot|bingbot|applebot|discordbot|pinterest|gptbot|chatgpt-user|google-extended|claudebot|anthropic-ai|perplexitybot|ccbot).*"
+        }
+      ],
+      "destination": "/api/og?slug=:slug"
+    },
+    {
       "source": "/organizador/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(facebookexternalhit|facebookcatalog|twitterbot|whatsapp|linkedinbot|telegrambot|slackbot|googlebot|bingbot|applebot|discordbot|pinterest|gptbot|chatgpt-user|google-extended|claudebot|anthropic-ai|perplexitybot|ccbot).*"
+        }
+      ],
+      "destination": "/api/organizador-og?slug=:slug"
+    },
+    {
+      "source": "/:lang(en|pt|fr)/organizador/:slug",
       "has": [
         {
           "type": "header",
