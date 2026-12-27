@@ -61,13 +61,28 @@ etiqueta como "Medellín" eventos que ocurren en Llanogrande (Oriente Cercano) o
 Música | Arte | Comedia | Tech | Gastronomía | Baile | Deportes | Teatro | Bienestar | Académicos
 ```
 
-### `tag` — `NULL` por defecto
+### `tag` — dos clases de valores
+
+**Automáticos** (los pone el cron `actualizar-tags-semanal`, que llama a la función
+`actualizar-tags-v2` los domingos 08:00 UTC; solo pisa filas con tag `NULL` o automático):
 
 ```
-NULL | "Destacado" | "Últimas entradas" | "Agotado" | "Nuevo"
+"HOY" | "ESTA SEMANA" | "PRÓXIMO"
 ```
 
-Cualquier otro valor rompe el filtrado. En la duda, `NULL`.
+Al insertar: `NULL` si el evento empieza en los próximos 7 días, `"PRÓXIMO"` si es posterior
+(así lo hacen las búsquedas programadas y así está la mayoría de los eventos vigentes). El
+frontend los muestra con `tagLabelProximoCron` y cambia "PRÓXIMO" por el año si el evento no es
+de este año.
+
+**Manuales** (los pone Luis Fernando o el admin; el cron no los toca):
+
+```
+"Destacado" | "Últimas entradas" | "Agotado" | "Nuevo"
+```
+
+"Destacado" solo cuando Luis Fernando lo pide (es el espacio pagado del banner). Cualquier otro
+valor fuera de estas dos listas rompe el filtrado. En la duda, `NULL`.
 
 ### Fechas
 
