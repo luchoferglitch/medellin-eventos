@@ -101,7 +101,7 @@ export default function EventoPage() {
   const fetchReviews = async (eventId) => {
     const { data } = await supabase
       .from("reviews")
-      .select("*, auth.users(email)")
+      .select("*")
       .eq("event_id", eventId)
       .order("created_at", { ascending: false });
     if (data) setReviews(data);
