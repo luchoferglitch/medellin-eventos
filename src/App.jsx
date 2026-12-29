@@ -923,6 +923,22 @@ export default function App() {
     setFeaturedProveedor(vigentes.length ? vigentes[Math.floor(Math.random() * vigentes.length)] : null);
   };
 
+  // "Inicia sesión" desde las reseñas de un evento llega a /?login=true&volver=/evento/...
+  // Se revisa en cada cambio de dirección (la navegación desde EventoPage es interna,
+  // así que no basta con mirarlo al cargar el sitio).
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("login") !== "true") return;
+    const volver = params.get("volver") || "";
+    const volverSeguro = volver.startsWith("/") && !volver.startsWith("//") ? volver : "";
+    navigate(location.pathname, { replace: true });
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) { if (volverSeguro) navigate(volverSeguro); return; }
+      if (volverSeguro) localStorage.setItem("pendingReturn", JSON.stringify({ ruta: volverSeguro, t: Date.now() }));
+      setAuthTab("login"); setShowAuth(true);
+    });
+  }, [location.search]);
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
@@ -931,18 +947,6 @@ export default function App() {
         window.history.replaceState({}, "", window.location.pathname);
         if (session?.user) { setShowCreate(true); }
         else { localStorage.setItem("pendingCreate", "1"); setAuthTab("register"); setShowAuth(true); }
-      }
-      if (params.get("login") === "true") {
-        // Viene de "Inicia sesión" en las reseñas de un evento: abre el login y,
-        // al entrar, devuelve a la persona a esa página. Solo rutas internas.
-        const volver = params.get("volver") || "";
-        const volverSeguro = volver.startsWith("/") && !volver.startsWith("//") ? volver : "";
-        window.history.replaceState({}, "", window.location.pathname);
-        if (session?.user) { if (volverSeguro) navigate(volverSeguro); }
-        else {
-          if (volverSeguro) localStorage.setItem("pendingReturn", JSON.stringify({ ruta: volverSeguro, t: Date.now() }));
-          setAuthTab("login"); setShowAuth(true);
-        }
       }
       if (session?.user) fetchFavorites(session.user);
     });
