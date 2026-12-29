@@ -242,6 +242,8 @@ export default function EventoPage() {
     }
   };
 
+  const hoyBogota = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+  const resenasAbiertas = !event?.fechaReal || event.fechaReal <= hoyBogota;
   const avgRating = reviews.length > 0 ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : null;
 
   if (loading) return (
@@ -436,8 +438,13 @@ export default function EventoPage() {
             )}
           </div>
 
-          {/* Formulario de reseña */}
-          {!user ? (
+          {/* Formulario de reseña: se abre el día en que empieza el evento (hora Colombia) */}
+          {!resenasAbiertas ? (
+            <div style={{background:'white', border:'1px solid #e5e1d8', borderRadius:14, padding:'18px 20px', textAlign:'center', marginBottom:20, color:'#555', fontSize:14, display:'flex', alignItems:'center', justifyContent:'center', gap:8}}>
+              <Calendar size={16} color="#C8860A" aria-hidden="true" />
+              {t.reviewsOpenOn.replace("{date}", new Date(event.fechaReal + "T12:00:00").toLocaleDateString(getLocale(lang), {day:'numeric', month:'long'}))}
+            </div>
+          ) : !user ? (
             <div style={{background:'white', border:'1px solid #e5e1d8', borderRadius:14, padding:'20px', textAlign:'center', marginBottom:20}}>
               <div style={{marginBottom:8}}><Star size={30} color="#C8860A" /></div>
               <div style={{fontWeight:700, marginBottom:6}}>{t.reviewPrompt}</div>
@@ -487,10 +494,10 @@ export default function EventoPage() {
                   <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:8}}>
                     <div style={{display:'flex', alignItems:'center', gap:10}}>
                       <div style={{width:36, height:36, borderRadius:'50%', background:'#C8860A', color:'white', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:700, fontSize:14, flexShrink:0}}>
-                        {(r.user_id === user?.id ? (user?.user_metadata?.full_name || user?.email || "U") : "U")[0].toUpperCase()}
+                        {(r.user_id === user?.id ? (r.autor_nombre || user?.user_metadata?.full_name || user?.email || "U") : (r.autor_nombre || "U"))[0].toUpperCase()}
                       </div>
                       <div>
-                        <div style={{fontWeight:700, fontSize:13}}>{r.user_id === user?.id ? (user?.user_metadata?.full_name || t.reviewerYou) : t.reviewerAnonymous}</div>
+                        <div style={{fontWeight:700, fontSize:13}}>{r.user_id === user?.id ? t.reviewerYou : (r.autor_nombre || t.reviewerAnonymous)}</div>
                         <div style={{fontSize:11, color:'#888'}}>{new Date(r.created_at).toLocaleDateString(getLocale(lang), {day:'numeric', month:'long', year:'numeric'})}</div>
                       </div>
                     </div>
