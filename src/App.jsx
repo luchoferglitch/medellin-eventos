@@ -940,6 +940,18 @@ export default function App() {
         if (session?.user) { setShowCreate(true); }
         else { localStorage.setItem("pendingCreate", "1"); setAuthTab("register"); setShowAuth(true); }
       }
+      if (params.get("login") === "true") {
+        // Viene de "Inicia sesión" en las reseñas de un evento: abre el login y,
+        // al entrar, devuelve a la persona a esa página. Solo rutas internas.
+        const volver = params.get("volver") || "";
+        const volverSeguro = volver.startsWith("/") && !volver.startsWith("//") ? volver : "";
+        window.history.replaceState({}, "", window.location.pathname);
+        if (session?.user) { if (volverSeguro) navigate(volverSeguro); }
+        else {
+          if (volverSeguro) localStorage.setItem("pendingReturn", JSON.stringify({ ruta: volverSeguro, t: Date.now() }));
+          setAuthTab("login"); setShowAuth(true);
+        }
+      }
       if (session?.user) fetchFavorites(session.user);
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -947,6 +959,15 @@ export default function App() {
       if (_event === "PASSWORD_RECOVERY") setShowResetPassword(true);
       if (session?.user) {
         fetchFavorites(session.user);
+        // Vuelve a la página del evento solo si el login se pidió hace menos de 30 minutos
+        // (si la persona cerró el login sin entrar, no la mandamos ahí días después).
+        let pendingReturn = null;
+        try { pendingReturn = JSON.parse(localStorage.getItem("pendingReturn") || "null"); } catch { pendingReturn = null; }
+        localStorage.removeItem("pendingReturn");
+        if (pendingReturn && Date.now() - pendingReturn.t < 30 * 60 * 1000) {
+          const ruta = String(pendingReturn.ruta || "");
+          if (ruta.startsWith("/") && !ruta.startsWith("//")) { setShowAuth(false); navigate(ruta); }
+        }
         if (localStorage.getItem("pendingCreate") === "1") {
           localStorage.removeItem("pendingCreate");
           setShowAuth(false);
