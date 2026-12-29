@@ -123,6 +123,7 @@ export default function EventoPage() {
       if (data.estado === "archivado") {
         setEvent(mapEvent(data));
         setIsArchived(true);
+        fetchReviews(data.id);
         return;
       }
       setEvent(mapEvent(data));
@@ -314,7 +315,7 @@ export default function EventoPage() {
 
       {isArchived && (
         <div style={{background:'#1a1a1a', color:'white', textAlign:'center', padding:'14px 20px', fontSize:14}}>
-          📅 {t.eventoArchivedNotice.replace("{date}", event.date)} <a href="/" style={{color:'#C8860A', fontWeight:700, textDecoration:'none'}}>{t.eventoArchivedLink}</a>
+          <Calendar size={15} style={{verticalAlign:'-2px', marginRight:6}} aria-hidden="true" />{t.eventoArchivedNotice.replace("{date}", event.date)} <a href="/" style={{color:'#C8860A', fontWeight:700, textDecoration:'none'}}>{t.eventoArchivedLink}</a>
         </div>
       )}
 
@@ -441,7 +442,7 @@ export default function EventoPage() {
               <div style={{marginBottom:8}}><Star size={30} color="#C8860A" /></div>
               <div style={{fontWeight:700, marginBottom:6}}>{t.reviewPrompt}</div>
               <div style={{color:'#888', fontSize:14, marginBottom:16}}>{t.reviewLoginPrompt}</div>
-              <button onClick={() => navigate("/")} style={{background:'#C8860A', color:'white', border:'none', padding:'10px 24px', borderRadius:100, fontWeight:700, cursor:'pointer', fontFamily:'inherit', fontSize:14}}>
+              <button onClick={() => navigate(`/?login=true&volver=${encodeURIComponent(location.pathname)}`)} style={{background:'#C8860A', color:'white', border:'none', padding:'10px 24px', borderRadius:100, fontWeight:700, cursor:'pointer', fontFamily:'inherit', fontSize:14}}>
                 {t.login} →
               </button>
             </div>
