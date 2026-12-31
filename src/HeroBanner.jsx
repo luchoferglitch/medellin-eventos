@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-react";
+import { MapPin, Rocket } from "lucide-react";
 import { SeasonalHeroDecor } from "./SeasonalRibbon";
 
 const NACIMIENTO = new Date("2026-05-13");
@@ -54,7 +54,7 @@ export default function HeroBanner({ temporada, search, setSearch, stats, t, lan
         </p>
 
         {/* Fecha de nacimiento */}
-        <div style={{
+        <div className="hero-born" style={{
           display: "inline-flex",
           alignItems: "center",
           gap: 8,
@@ -67,7 +67,7 @@ export default function HeroBanner({ temporada, search, setSearch, stats, t, lan
           color: "rgba(255,255,255,0.75)",
           backdropFilter: "blur(4px)",
         }}>
-          <span style={{ fontSize: 15 }}>🚀</span>
+          <Rocket size={15} color="#F5A623" aria-hidden="true" style={{ flexShrink: 0 }} />
           <span>{bornBefore} <strong style={{ color: "#F5A623" }}>{bornDate}</strong> {(bornAfter || "").replace("{days}", dias)}</span>
         </div>
 

@@ -5,12 +5,13 @@ import { registrarClic } from "./registrarClic";
 import { registrarCampana } from "./registrarCampana";
 import { initGA, logPageView, trackEvent } from "./analytics";
 import { esGratis, formatPriceLabel } from "./priceLabel";
-import { Calendar, MapPin, MessageCircle, Home, Search, Map as MapIcon, Heart, User, Settings, Sun, Moon, Clock, Mail, CalendarPlus, PartyPopper, Link2, Trash2, Tag, Ticket, Drama, Music, FerrisWheel, Landmark, Music4, Trophy, Telescope, ShoppingBag, Mic, Palette, Megaphone, MoreHorizontal, Store, HelpCircle, Info, Armchair, Speaker, Tent, MonitorPlay, UtensilsCrossed, Camera, Sofa, Truck, ShieldCheck, Wheat, Users, BadgeCheck, Bell } from "lucide-react";
+import { Calendar, MapPin, MessageCircle, Home, Search, Map as MapIcon, Heart, User, Settings, Sun, Moon, Clock, Mail, CalendarPlus, PartyPopper, Link2, Trash2, Tag, Ticket, Drama, Music, FerrisWheel, Landmark, Music4, Trophy, Telescope, ShoppingBag, Mic, Palette, Megaphone, MoreHorizontal, Store, HelpCircle, Info, Armchair, Speaker, Tent, MonitorPlay, UtensilsCrossed, Camera, Sofa, Truck, ShieldCheck, Wheat, Users, BadgeCheck, Bell, X } from "lucide-react";
 import { translations } from "./translations";
 import EventoPage from "./EventoPage";
 import OrganizadorPage from "./OrganizadorPage";
 import CategoriaPage from "./CategoriaPage";
 import BarrioPage from "./BarrioPage";
+import CiudadPage from "./CiudadPage";
 import GratisPage from "./GratisPage";
 import OrganizadoresLanding from "./OrganizadoresLanding";
 import ProveedoresPage from "./ProveedoresPage";
@@ -44,6 +45,9 @@ import catGastronomia from "./assets/cat-gastronomia.jpg";
 import catBienestar from "./assets/cat-bienestar.jpg";
 import catAcademicos from "./assets/cat-academicos.jpg";
 import PanelCrecimiento from "./PanelCrecimiento";
+import { esRediseno2027, hoyBogota, vigente } from "./rediseno2027";
+import { MenuRegiones2027, BannerDestacados2027, HoyYMapa2027, Estilos2027 } from "./Portada2027";
+import { Resto2027, Pie2027, css2027Resto } from "./Resto2027";
 
 // Iconos de marca (retirados de lucide-react; trazos originales MIT)
 const InstagramIcon = ({ size = 14, style }) => (
@@ -615,7 +619,7 @@ const CATS = ["Todos","Música","Arte","Comedia","Tech","Gastronomía","Baile","
 // distinta del home/zona que maneja este componente. Sin este chequeo, el efecto de
 // App de más abajo corre en cada navegación —sin importar qué ruta esté activa— y
 // pisa el title/canonical que esas páginas ya fijaron, dejando siempre el del home.
-const STANDALONE_BASE_PATHS = ["/evento/", "/organizador/", "/categoria/", "/barrio/", "/gratis", "/para-organizadores", "/proveedores", "/nosotros", "/preguntas-frecuentes", "/hoy", "/esta-semana", "/finde", "/admin/aprobacion-evento"];
+const STANDALONE_BASE_PATHS = ["/evento/", "/organizador/", "/categoria/", "/barrio/", "/ciudad/", "/gratis", "/para-organizadores", "/proveedores", "/nosotros", "/preguntas-frecuentes", "/hoy", "/esta-semana", "/finde", "/admin/aprobacion-evento"];
 const isStandaloneBasePath = (basePath) =>
   STANDALONE_BASE_PATHS.some((p) => (p.endsWith("/") ? basePath.startsWith(p) : basePath === p));
 
@@ -731,6 +735,8 @@ export default function App() {
   // Temporada activa (Halloween, Navidad...) según la fecha de Colombia. Ver src/temporadas.js.
   const temporada = useMemo(() => getTemporadaActiva(), []);
   const IconoTemporada = temporada ? ICONOS_TEMPORADA[temporada.iconos[0]] : null;
+  // Rediseño 2027: dormido en producción hasta las 00:00 del 1-ene-2027 (Bogotá). Ver src/rediseno2027.js.
+  const rediseno2027 = useMemo(() => esRediseno2027(), []);
   const langPrefix = getLangPrefix(lang);
   const basePath = lang === "es" ? location.pathname : (location.pathname.slice(langPrefix.length) || "/");
   const t = translations[lang];
@@ -798,6 +804,8 @@ export default function App() {
     navigate(targetBase === "/" ? (newPrefix || "/") : `${newPrefix}${targetBase}`);
   };
   const [events, setEvents] = useState([]);
+  // Destacados pagados vigentes: deciden si el carrusel de la portada va arriba (Destacados) o después de "Qué hacer hoy" (Próximamente).
+  const hayDestacadosPagados = useMemo(() => { const h = hoyBogota(); return events.some(e => e.tag === "Destacado" && vigente(e, h)); }, [events]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
@@ -1081,9 +1089,11 @@ export default function App() {
         const effectiveTagForSearch = e.tag || (isNewEvent(e) ? "Nuevo" : null);
         const isSearchingFree = PRICE_SYNONYMS.some(p => p.includes(s) || s.includes(p));
         const mesIdx = MESES.findIndex(m => s.includes(m));
+        // Mes buscado en cualquier año (antes estaba fijo en 2026 y en 2027 no encontraba nada).
+        const mesBuscado = `-${String(mesIdx + 1).padStart(2, '0')}-`;
         const matchMes = mesIdx >= 0 && e.fechaReal
-          ? e.fechaReal.startsWith(`2026-${String(mesIdx + 1).padStart(2, '0')}`) ||
-            (e.fechaFin && e.fechaFin.startsWith(`2026-${String(mesIdx + 1).padStart(2, '0')}`))
+          ? e.fechaReal.slice(4, 8) === mesBuscado ||
+            (e.fechaFin && e.fechaFin.slice(4, 8) === mesBuscado)
           : false;
         return e.title?.toLowerCase().includes(s) ||
           e.place?.toLowerCase().includes(s) ||
@@ -1779,6 +1789,86 @@ export default function App() {
   const toggleDarkMode = () => setDarkMode(d => !d);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("rediseno-2027", rediseno2027);
+  }, [rediseno2027]);
+
+  // Tarjeta del proveedor destacado (espacio pagado): la usan el home actual y el rediseño 2027.
+  const renderProveedorDestacado = () => {
+    if (!featuredProveedor) return null;
+              const p = featuredProveedor;
+              const Icon = PROVIDER_TIPO_ICON[p.tipo_servicio] || Store;
+              const color = PROVIDER_TIPO_COLORS[p.tipo_servicio] || "var(--gold)";
+              return (
+                <div
+                  onClick={() => {
+                    trackEvent({ action: "click_proveedor_destacado", category: "Conversión", label: p.nombre });
+                    navigate("/proveedores");
+                  }}
+                  style={{
+                    background: "var(--surface)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 16,
+                    margin: "16px auto",
+                    maxWidth: 1080,
+                    overflow: "hidden",
+                    cursor: "pointer",
+                    display: "flex",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div style={{
+                    width: 160, height: 160, flexShrink: 0, position: "relative",
+                    background: `linear-gradient(135deg, ${color}22, ${color}44)`,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                  }}>
+                    {p.image_url
+                      ? <img src={p.image_url} alt={p.nombre} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                      : <Icon size={44} color={color} strokeWidth={1.5} />
+                    }
+                    {p.verificado && (
+                      <div style={{ position: "absolute", top: 10, right: 10, background: "var(--gold)", color: "white", padding: "3px 9px", borderRadius: 100, fontSize: 10, fontWeight: 700, zIndex: 1, display: "flex", alignItems: "center", gap: 3 }}>
+                        <BadgeCheck size={11} />Verificado
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ flex: "1 1 260px", minWidth: 0, padding: "16px 20px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
+                    <span style={{ display: "inline-flex", alignSelf: "flex-start", alignItems: "center", gap: 5, background: "rgba(200,134,10,0.12)", color: "var(--gold-text)", padding: "3px 10px", borderRadius: 100, fontSize: 11, fontWeight: 700 }}>
+                      <Store size={11} />{t.featuredProviderBadge}
+                    </span>
+                    <div style={{ fontSize: 17, fontWeight: 700, color: "var(--text)" }}>{p.nombre}</div>
+                    <span style={{ display: "inline-block", alignSelf: "flex-start", background: `${color}1a`, color, padding: "2px 10px", borderRadius: 100, fontSize: 11, fontWeight: 700 }}>{p.tipo_servicio}</span>
+                    {p.descripcion && (
+                      <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>
+                        {p.descripcion.length > 120 ? p.descripcion.slice(0, 120).trimEnd() + "…" : p.descripcion}
+                      </div>
+                    )}
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "var(--gold-text)", marginTop: 4 }}>{t.featuredProviderBtn}</div>
+                  </div>
+                </div>
+              );
+  };
+
+  // Portada 2027: abrir el mismo modal de detalle que el resto del home.
+  // origen: "destacado" (banner), "hoy", "mapa", "carril_<id>" o "listado"; pos = posición (1, 2, 3…).
+  const abrirEvento2027 = (ev, origen, pos) => {
+    setSelectedEvent(ev);
+    trackEvent({ action: "ver_detalle_evento", category: "Interaccion", label: ev.title });
+    if (origen) {
+      const accion = origen.startsWith("carril_") ? "clic_carril" : `clic_${origen}`;
+      trackEvent({ action: accion, category: "Portada2027", label: origen.startsWith("carril_") ? `${origen.slice(7)}: ${ev.title}` : ev.title, value: pos });
+    }
+  };
+
+  // Portada 2027: una ciudad del menú filtra el listado por su nombre dentro de su región.
+  const elegirCiudad2027 = (ciudad, zona) => {
+    const path = { "Medellín": "/medellin", "Área Metropolitana": "/area-metropolitana", "Oriente Cercano": "/oriente-cercano" }[zona];
+    if (path && basePath !== path) navigate(`${langPrefix}${path}`);
+    setSearch(ciudad);
+    trackEvent({ action: "filtro_ciudad", category: "Filtros", label: ciudad });
+    setTimeout(() => filtersRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  };
+
+  useEffect(() => {
     const subscribedStorage = localStorage.getItem("mv_subscribed") === "1";
     const popupDismissed = localStorage.getItem("mv_popup_dismissed") === "1";
     const stickyDismissed = localStorage.getItem("mv_sticky_dismissed") === "1";
@@ -1940,9 +2030,90 @@ export default function App() {
 
         {(activeTab === "home" || activeTab === "explore") && (
           <>
+            {rediseno2027 && (
+              <>
+                <Estilos2027 />
+                <style>{css2027Resto}</style>
+              </>
+            )}
+            {/* Orden 2027 (23-dic): banner con buscador → regiones y ciudades → Qué hacer hoy → Próximamente.
+                Con destacados pagados vigentes, el carrusel sube justo debajo del menú, por encima de "Qué hacer hoy". */}
             <HeroBanner temporada={temporada} search={search} setSearch={(val) => { setSearch(val); if(val.length > 2) trackEvent({ action: "busqueda", category: "Interaccion", label: val }); }} stats={stats} t={t} lang={lang} heroTitle={zonaPageConfig?.heroTitle} heroSubtitle={zonaPageConfig?.heroSubtitle} />
 
+            {rediseno2027 && (
+              <>
+                <MenuRegiones2027 events={events} lang={lang} langPrefix={langPrefix} zonaActiva={zonaPageConfig?.zona || null} onCiudad={elegirCiudad2027} />
+                {hayDestacadosPagados && <BannerDestacados2027 events={events} lang={lang} langPrefix={langPrefix} onOpenEvent={abrirEvento2027} />}
+                <HoyYMapa2027 events={events} lang={lang} langPrefix={langPrefix} zonaActiva={zonaPageConfig?.zona || null} onOpenEvent={abrirEvento2027} />
+                {!hayDestacadosPagados && <BannerDestacados2027 events={events} lang={lang} langPrefix={langPrefix} onOpenEvent={abrirEvento2027} />}
+              </>
+            )}
+
             <NewsletterCTAs t={t} alreadySubscribed={alreadySubscribed} showPopup={showPopup} showStickyFooter={showStickyFooter} subEmail={subEmail} setSubEmail={setSubEmail} handleSubscribe={handleSubscribe} dismissPopup={dismissPopup} dismissSticky={dismissSticky} />
+            {rediseno2027 && (
+              <Resto2027
+                events={events} displayList={displayList} loading={loading} lang={lang} langPrefix={langPrefix}
+                zonaActiva={zonaPageConfig?.zona || null}
+                activeDateFilter={activeDateFilter} setActiveDateFilter={setActiveDateFilter}
+                activeFilter={activeFilter} setActiveFilter={setActiveFilter}
+                activeIntenciones={activeIntenciones} setActiveIntenciones={setActiveIntenciones}
+                search={search} setSearch={setSearch}
+                cats={CATS.filter(c => c !== "Todos")} catLabel={(c) => t[CAT_LABEL_KEY[c]] || c}
+                intenciones={INTENCIONES_CONFIG.map(({ value, labelKey }) => ({ value, label: t[labelKey] || value }))}
+                imagenDe={(ev) => (ev.imageUrl && !ev.imageUrl.includes("default-fallback")) ? ev.imageUrl : (getCatConfig(ev.cat).img || ev.imageUrl)}
+                proximaDe={(ev) => { const p = getProximaFecha(ev); return p ? `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, "0")}-${String(p.getDate()).padStart(2, "0")}` : null; }}
+                onOpenEvent={abrirEvento2027}
+                isSaved={(id) => saved.includes(id)} toggleSave={toggleSave}
+                adminExtra={isAdmin ? (ev) => (
+                  <select className="r27-admin-tag" aria-label="Tag (admin)" value={ev.tag || ""} onChange={(e) => handleAdminSetTag(ev.id, e.target.value || null)}>
+                    <option value="">Sin tag</option>
+                    {ADMIN_TAGS.map(tg => <option key={tg} value={tg}>{tg}</option>)}
+                  </select>
+                ) : null}
+                hayOtrosFiltros={!!fechaElegida || cercaDeMi || !!activeTagFilter}
+                limpiarOtrosFiltros={() => { if (fechaElegida) handleFechaElegida(null); setActiveTagFilter(null); if (cercaDeMi) activarCercaDeMi(); }}
+                slotFiltrosExtra={(
+                  <>
+                    <FiltroCalendario
+                      eventos={events.map(paraCalendario)}
+                      fechaSeleccionada={fechaElegida}
+                      onSeleccionar={handleFechaElegida}
+                      pickDateLabel={t.pickDate}
+                      meses={t.mesesLargos.split(",")}
+                      diasAbrev={t.diasSemanaAbrev.split(",")}
+                      mesesAbrev={t.mesesAbrev.split(",")}
+                    />
+                    <button className={`filter-chip ${cercaDeMi?"active":""}`} onClick={activarCercaDeMi} disabled={buscandoUbicacion} style={{whiteSpace:'nowrap'}}>
+                      {cercaDeMi ? <X size={14} aria-hidden="true" /> : <MapPin size={14} aria-hidden="true" />}{" "}
+                      {buscandoUbicacion ? t.cercaDeMiLoading : (cercaDeMi ? t.cercaDeMiActive : t.cercaDeMiDefault).replace(/^(📍|✕)\s*/u, "")}
+                    </button>
+                    {cercaDeMi && (
+                      <select value={radioKm} onChange={(e) => setRadioKm(Number(e.target.value))} className="filter-chip" style={{cursor:'pointer'}} aria-label="Radio">
+                        <option value={10}>10 km</option>
+                        <option value={20}>20 km</option>
+                        <option value={50}>50 km</option>
+                      </select>
+                    )}
+                  </>
+                )}
+                slotAviso={relajado && !loading ? (
+                  <div style={{background:'var(--surface2)', border:'1px solid var(--border)', borderLeft:'4px solid var(--gold)', borderRadius:12, padding:'14px 18px', margin:'0 24px 16px'}}>
+                    <div style={{fontSize:14, color:'var(--muted)'}}>
+                      No hay eventos {FILTER_DIMENSIONS.filter(d => relajado.dropped.includes(d) || relajado.kept.includes(d)).map(describeDimension).filter(Boolean).join(" ")}.
+                    </div>
+                    <div style={{fontSize:15, fontWeight:600, color:'var(--text)', marginTop:2}}>
+                      Aflojamos {relajado.dropped.map(describeDimension).filter(Boolean).join(" y ")}
+                      {relajado.kept.length > 0 ? ` — estos son los ${relajado.events.length} ${relajado.kept.map(describeDimension).filter(Boolean).join(" ")} que sí encontramos.` : ` — estos son los ${relajado.events.length} eventos que sí encontramos.`}
+                    </div>
+                  </div>
+                ) : null}
+                slotProveedor={renderProveedorDestacado()}
+                onPublicar={() => { if (user) setShowCreate(true); else { localStorage.setItem("pendingCreate", "1"); setAuthTab("register"); setShowAuth(true); } }}
+                gridRef={filtersRef}
+                viewMode={viewMode} setViewMode={setViewMode}
+              />
+            )}
+            {!rediseno2027 && (<>
             <div className="zona-group-wrap" ref={filtersRef}>
               <div className="section-title zona-group-title">{t.zonaFilterSectionTitle}</div>
               <div className="filters-bar" style={{borderBottom:'none',paddingBottom:4,paddingTop:0}}>
@@ -2131,59 +2302,7 @@ export default function App() {
               </button>
             </div>
 
-            {featuredProveedor && (() => {
-              const p = featuredProveedor;
-              const Icon = PROVIDER_TIPO_ICON[p.tipo_servicio] || Store;
-              const color = PROVIDER_TIPO_COLORS[p.tipo_servicio] || "var(--gold)";
-              return (
-                <div
-                  onClick={() => {
-                    trackEvent({ action: "click_proveedor_destacado", category: "Conversión", label: p.nombre });
-                    navigate("/proveedores");
-                  }}
-                  style={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 16,
-                    margin: "16px auto",
-                    maxWidth: 1080,
-                    overflow: "hidden",
-                    cursor: "pointer",
-                    display: "flex",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <div style={{
-                    width: 160, height: 160, flexShrink: 0, position: "relative",
-                    background: `linear-gradient(135deg, ${color}22, ${color}44)`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    {p.image_url
-                      ? <img src={p.image_url} alt={p.nombre} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-                      : <Icon size={44} color={color} strokeWidth={1.5} />
-                    }
-                    {p.verificado && (
-                      <div style={{ position: "absolute", top: 10, right: 10, background: "var(--gold)", color: "white", padding: "3px 9px", borderRadius: 100, fontSize: 10, fontWeight: 700, zIndex: 1, display: "flex", alignItems: "center", gap: 3 }}>
-                        <BadgeCheck size={11} />Verificado
-                      </div>
-                    )}
-                  </div>
-                  <div style={{ flex: "1 1 260px", minWidth: 0, padding: "16px 20px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
-                    <span style={{ display: "inline-flex", alignSelf: "flex-start", alignItems: "center", gap: 5, background: "rgba(200,134,10,0.12)", color: "var(--gold-text)", padding: "3px 10px", borderRadius: 100, fontSize: 11, fontWeight: 700 }}>
-                      <Store size={11} />{t.featuredProviderBadge}
-                    </span>
-                    <div style={{ fontSize: 17, fontWeight: 700, color: "var(--text)" }}>{p.nombre}</div>
-                    <span style={{ display: "inline-block", alignSelf: "flex-start", background: `${color}1a`, color, padding: "2px 10px", borderRadius: 100, fontSize: 11, fontWeight: 700 }}>{p.tipo_servicio}</span>
-                    {p.descripcion && (
-                      <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>
-                        {p.descripcion.length > 120 ? p.descripcion.slice(0, 120).trimEnd() + "…" : p.descripcion}
-                      </div>
-                    )}
-                    <div style={{ fontSize: 13, fontWeight: 700, color: "var(--gold-text)", marginTop: 4 }}>{t.featuredProviderBtn}</div>
-                  </div>
-                </div>
-              );
-            })()}
+            {renderProveedorDestacado()}
 
             <div style={{
               background: "var(--surface2)",
@@ -2318,7 +2437,7 @@ export default function App() {
             })()}
 
             <div className="main">
-              {activeFilter === "Todos" && !search && featuredEvent && (
+              {!rediseno2027 && activeFilter === "Todos" && !search && featuredEvent && (
                 <div className="desktop-only">
                   <div className="section-header"><div className="section-title">{t.featuredTitle} <span>{t.featuredTitleSpan}</span></div></div>
                   <Link className="featured-card" to={`${langPrefix}/evento/${slugify(featuredEvent.title)}-${featuredEvent.id}`}
@@ -2500,6 +2619,7 @@ export default function App() {
                 </div>
               )}
             </div>
+            </>)}
 
             <div style={{background:'linear-gradient(135deg, #1a1a1a, #2a1a00)', padding:'32px 24px', borderTop:'1px solid var(--border)', borderBottom:'1px solid var(--border)'}}>
               <div style={{maxWidth:1200, margin:'0 auto'}}>
@@ -2980,6 +3100,14 @@ export default function App() {
           </div>
         )}
 
+        {rediseno2027 ? (
+          <div style={{display: activeTab === 'map' || activeTab === 'admin' ? 'none' : 'block'}}>
+            <Pie2027 lang={lang} langPrefix={langPrefix} navigate={navigate}
+              subEmail={subEmail} setSubEmail={setSubEmail} subNombre={subNombre} setSubNombre={setSubNombre}
+              honeypot={honeypot} setHoneypot={setHoneypot} handleSubscribe={handleSubscribe} subLoading={subLoading} subDone={subDone}
+              iconos={{ InstagramIcon, FacebookIcon, YoutubeIcon }} />
+          </div>
+        ) : (
         <footer style={{background:'var(--surface2)', borderTop:'1px solid var(--border)', display: activeTab === 'map' || activeTab === 'admin' ? 'none' : 'block'}}>
           <div style={{background:'var(--dark)', padding:'32px 24px', textAlign:'center'}}>
             {subDone ? (
@@ -3035,6 +3163,7 @@ export default function App() {
             </div>
           </div>
         </footer>
+        )}
 
         <nav className="bottom-nav">
           <button className={`bottom-nav-item ${activeTab==="home"?"active":""}`} onClick={()=>{setActiveTab("home"); trackEvent({ action: "cambiar_tab_bottom", category: "Navegacion", label: "home" });}}>
@@ -3418,6 +3547,7 @@ export default function App() {
           en 404, hasta que se traduzca. */}
       <Route path="/categoria/:slug" element={<CategoriaPage />} />
       <Route path="/barrio/:slug" element={<BarrioPage />} />
+      <Route path="/ciudad/:slug" element={<CiudadPage />} />
       <Route path="/gratis" element={<GratisPage />} />
       <Route path="/para-organizadores" element={<OrganizadoresLanding />} />
       {/* Directorio de proveedores — página única con filtros, sin páginas individuales
