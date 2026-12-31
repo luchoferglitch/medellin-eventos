@@ -57,6 +57,7 @@ const css = `
   .p27-ciudad { flex-shrink: 0; background: none; border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px 4px; font: inherit; font-size: 14px; color: var(--p27-text); white-space: nowrap; min-height: 36px; }
   .p27-ciudad:hover, .p27-ciudad:focus-visible { text-decoration: underline; }
   .p27-ciudad .n { color: var(--p27-muted); }
+  .p27-ciudades-sep { flex-shrink: 0; width: 1px; height: 18px; background: var(--p27-muted); opacity: .5; margin: 0 6px; }
 
   /* Banner de destacados: negro translúcido sobre color, siempre oscuro */
   .p27-banner { margin: 20px 24px 0; padding: 16px; border-radius: 28px; color: #FFF4E0;
@@ -170,7 +171,11 @@ export function MenuRegiones2027({ events, lang, langPrefix, zonaActiva, onCiuda
         lista.push({ nombre, n, zona: z });
       }
     }
-    return lista.sort((a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre, "es")).slice(0, zonaActiva ? 30 : 12);
+    // Regla (PDR-014): primero por región, en el orden de los botones de arriba
+    // (Área Metropolitana, luego Oriente Cercano); dentro de cada región, de más a
+    // menos eventos vigentes; en empate, alfabético.
+    const ordenRegion = z => REGIONES_2027.findIndex(r => r.zona === z);
+    return lista.sort((a, b) => ordenRegion(a.zona) - ordenRegion(b.zona) || b.n - a.n || a.nombre.localeCompare(b.nombre, "es")).slice(0, zonaActiva ? 30 : 12);
   }, [conteos, zonaActiva]);
 
   return (
@@ -187,7 +192,9 @@ export function MenuRegiones2027({ events, lang, langPrefix, zonaActiva, onCiuda
       {ciudades.length > 0 && (
         <div className="p27-scroll p27-ciudades">
           <span className="p27-ciudades-label">{zonaActiva ? `${tx.regionLabel[zonaActiva]}:` : `${tx.ciudades}:`}</span>
-          {ciudades.map(c => c.n >= MIN_EVENTS_FOR_CIUDAD_PAGE ? (
+          {ciudades.map((c, i) => [
+            i > 0 && ciudades[i - 1].zona !== c.zona && <span key={`sep-${c.zona}`} className="p27-ciudades-sep" aria-hidden="true" />,
+            c.n >= MIN_EVENTS_FOR_CIUDAD_PAGE ? (
             // Ciudad con página propia (/ciudad/:slug, solo español): enlace real, indexable.
             <Link key={`${c.zona}-${c.nombre}`} to={rutaCiudad(c.nombre)} className="p27-ciudad"
               onClick={() => trackEvent({ action: "filtro_ciudad", category: "Filtros", label: c.nombre })}>
@@ -197,7 +204,7 @@ export function MenuRegiones2027({ events, lang, langPrefix, zonaActiva, onCiuda
             <button key={`${c.zona}-${c.nombre}`} type="button" className="p27-ciudad" onClick={() => onCiudad(c.nombre, c.zona)}>
               {c.nombre} <span className="n">({c.n})</span>
             </button>
-          ))}
+          )])}
         </div>
       )}
     </nav>
